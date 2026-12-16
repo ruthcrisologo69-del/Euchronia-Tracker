@@ -2,9 +2,8 @@
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyASTm6JrlHrfRbdYgvDh4-2s_4b4pWKaKM",
   authDomain: "archetype-tracker.firebaseapp.com",
+  databaseURL: "https://archetype-tracker-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "archetype-tracker",
-  storageBucket: "archetype-tracker.firebasestorage.app",
-  messagingSenderId: "546553582043",
   appId: "1:546553582043:web:17bdaba8ecd31865ce57fe"
 };
 
