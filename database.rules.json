@@ -2,8 +2,16 @@
   "rules": {
     "campaign": {
       "log": { ".read": "auth != null", ".write": "auth != null" },
-      "players": { ".read": "auth != null", ".write": "auth != null" },
-      "meta": { ".read": "auth != null", ".write": "auth != null && auth.token.email === 'gm@example.com'" }
+      "players": {
+        ".read": "auth != null",
+        "choy": { ".write": "auth != null && (auth.token.email === 'ryan@example.com' || auth.token.email === 'choy@example.com')" },
+        "yorick": { ".write": "auth != null && (auth.token.email === 'ryan@example.com' || auth.token.email === 'yorick@example.com')" },
+        "ron": { ".write": "auth != null && (auth.token.email === 'ryan@example.com' || auth.token.email === 'ron@example.com')" },
+        "ramon": { ".write": "auth != null && (auth.token.email === 'ryan@example.com' || auth.token.email === 'ramon@example.com')" },
+        "zey": { ".write": "auth != null && (auth.token.email === 'ryan@example.com' || auth.token.email === 'zey@example.com')" },
+        "$playerId": { ".write": "auth != null && auth.token.email === 'ryan@example.com'" }
+      },
+      "meta": { ".read": "auth != null", ".write": "auth != null && auth.token.email === 'ryan@example.com'" }
     }
   }
 }

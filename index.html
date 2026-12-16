@@ -926,9 +926,9 @@
           lastEditSummary: "Room initialized",
           players: [
             {
-              id: "player_1",
-              tabLabel: "Player 1 — Will",
-              characterName: "Will",
+              id: "choy",
+              tabLabel: "Choy",
+              characterName: "Choy",
               race: "Elda",
               declaredIdeal: "",
               awakenedBaseId: null,
@@ -940,9 +940,9 @@
               customAchievements: []
             },
             {
-              id: "player_2",
-              tabLabel: "Player 2",
-              characterName: "Player 2",
+              id: "yorick",
+              tabLabel: "Yorick",
+              characterName: "Yorick",
               race: "Clemar",
               declaredIdeal: "",
               awakenedBaseId: null,
@@ -954,10 +954,38 @@
               customAchievements: []
             },
             {
-              id: "player_3",
-              tabLabel: "Player 3",
-              characterName: "Player 3",
+              id: "ron",
+              tabLabel: "Ron",
+              characterName: "Ron",
               race: "Roussainte",
+              declaredIdeal: "",
+              awakenedBaseId: null,
+              awakenedSession1: false,
+              selectedArchetypeId: "knight",
+              unlockedIds: [],
+              axpByArchetype: createBlankAxpMap(),
+              completedArchetypeAchs: {},
+              customAchievements: []
+            },
+            {
+              id: "ramon",
+              tabLabel: "Ramon",
+              characterName: "Ramon",
+              race: "Clemar",
+              declaredIdeal: "",
+              awakenedBaseId: null,
+              awakenedSession1: false,
+              selectedArchetypeId: "warrior",
+              unlockedIds: [],
+              axpByArchetype: createBlankAxpMap(),
+              completedArchetypeAchs: {},
+              customAchievements: []
+            },
+            {
+              id: "zey",
+              tabLabel: "Zey",
+              characterName: "Zey",
+              race: "Clemar",
               declaredIdeal: "",
               awakenedBaseId: null,
               awakenedSession1: false,
@@ -1079,7 +1107,7 @@
           room,
           role,
           tabMode,
-          playerId: playerId || "player_1",
+          playerId: playerId || "choy",
           embeddedPayload
         };
       }
@@ -1846,7 +1874,7 @@
         const keepKey = roomData.dmPasskeyNormalized;
         roomData = createDefaultRoomData();
         roomData.dmPasskeyNormalized = keepKey;
-        activePlayerId = "player_1";
+        activePlayerId = "choy";
         closeResetModal();
         saveAndBroadcast("Reset campaign room data");
         renderAll(false);
@@ -1984,7 +2012,7 @@
                     '<button type="button" class="btn btn-gold btn-sm" onclick="awakenBaseArchetype(\'' + escapeAttr(p.id) + '\', document.getElementById(\'awaken-sel-' + escapeAttr(p.id) + '\').value)">Awaken Rank 1</button>' +
                   '</div>' +
 
-                  (p.id === "player_1"
+                  (p.id === "choy"
                     ? '<label class="row-flex" style="font-size: 11px; color: var(--text-muted); cursor: pointer;">' +
                         '<input type="checkbox" ' + (p.awakenedSession1 ? "checked" : "") + ' onchange="updatePlayerField(\'' + escapeAttr(p.id) + '\', \'awakenedSession1\', this.checked)" />' +
                         '<span>Session 1 Cliffhanger Awakening (Day 1 Finale)</span>' +
@@ -2320,9 +2348,9 @@
       renderAll(false);
           // ===== LOGIN + FIREBASE LIVE SYNC =====
       const SEAT = "euchronia_seat";
+      const LOGIN_USERS = Array.isArray(window.LOGIN_USERS) ? window.LOGIN_USERS : [];
       const synced = {}, order = {};
-      let auth, root, seat = null, isDm = false, loaded = false, listening = false, waiting = false, got = false;
-      try { seat = localStorage.getItem(SEAT); } catch (e) {}
+      let auth, root, seat = null, isDm = false, loaded = false, listening = false, waiting = false, activeAuthUid = null;
       const $ = id => document.getElementById(id);
       const status = t => { $("live-sync-text").textContent = t; };
       pulseLiveIndicator = function () {};
@@ -2339,21 +2367,24 @@
       gate.className = "modal-backdrop open";
       gate.style.cssText = "z-index:55;background:#0d1118";
       gate.innerHTML = '<form class="modal-box"><h2 class="panel-title">Join Session</h2><p class="panel-sub" id="join-msg">Connecting…</p><br>' +
-        '<label class="field-label" for="join-seat">Join as</label><select class="select" id="join-seat"></select><br><br>' +
-        '<div id="join-pw-wrap" class="hidden"><label class="field-label" for="join-pw">Gamemaster password</label><input class="input" type="password" id="join-pw" autocomplete="current-password"><br><br></div>' +
+        '<label class="field-label" for="join-seat">Choose your account</label><select class="select" id="join-seat"></select><br><br>' +
+        '<div id="join-pw-wrap"><label class="field-label" for="join-pw">Password</label><input class="input" type="password" id="join-pw" autocomplete="current-password" required><br><br></div>' +
         '<button class="btn btn-gold" id="join-btn" style="width:100%">Join Game Session</button></form>';
       document.body.appendChild(gate);
       const say = t => { $("join-msg").textContent = t; };
-      const showPw = () => $("join-pw-wrap").classList.toggle("hidden", $("join-seat").value !== "dm");
-      $("join-seat").onchange = showPw;
+      const showPw = () => $("join-pw-wrap").classList.remove("hidden");
 
       function fillSeats() {
         const sel = $("join-seat"), keep = sel.value;
-        sel.innerHTML = (loaded ? roomData.players.map(p => '<option value="' + escapeAttr(p.id) + '">' + escapeHtml(p.characterName) + '</option>').join("") : "") + '<option value="dm">Gamemaster</option>';
+        sel.innerHTML = LOGIN_USERS.map(user =>
+          '<option value="' + escapeAttr(user.id) + '">' + escapeHtml(user.label) + '</option>'
+        ).join("");
         if (Array.from(sel.options).some(o => o.value === keep)) sel.value = keep;
         showPw();
-        say(loaded ? "Choose your seat." : "No campaign yet. The Gamemaster must join first.");
+        if (!LOGIN_USERS.length) say("Add the login users in config.js.");
       }
+      $("join-seat").onchange = showPw;
+      fillSeats();
 
       function enter() {
         isDm = seat === "dm";
@@ -2462,6 +2493,14 @@
         saveAndBroadcast();
       }
 
+      function stopListening() {
+        if (!listening) return;
+        root.child("meta").off("value");
+        root.child("log").off("value");
+        root.child("players").off("value");
+        listening = false;
+      }
+
       function listen() {
         if (listening) return;
         listening = true;
@@ -2477,7 +2516,6 @@
           if (seat && activeTabMode === "party") redraw();
         });
         root.child("players").on("value", s => {
-          got = true;
           const list = Object.values(s.val() || {}).sort((a, b) => a.order - b.order);
           loaded = list.length > 0;
           Object.keys(synced).forEach(k => delete synced[k]);
@@ -2489,7 +2527,16 @@
           if (!loaded && seat === "dm") return seed();
           fillSeats();
           if (!seat) return;
-          if (seat !== "dm" && !roomData.players.some(p => p.id === seat)) { seat = null; gate.classList.add("open"); return; }
+          if (!loaded) {
+            gate.classList.add("open");
+            say("The Gamemaster must start the campaign first.");
+            return;
+          }
+          if (seat !== "dm" && !roomData.players.some(p => p.id === seat)) {
+            gate.classList.add("open");
+            say("Your player account has no campaign seat. Ask the Gamemaster to check the roster.");
+            return;
+          }
           if (gate.classList.contains("open")) enter(); else redraw();
         }, () => say("Database refused access. Check the rules."));
       }
@@ -2497,16 +2544,15 @@
       gate.querySelector("form").onsubmit = e => {
         e.preventDefault();
         const pick = $("join-seat").value;
-        if (!pick || !auth) return;
-        if (!got) return say("Still connecting. Try again in a moment.");
-        const join = () => {
-          seat = pick;
-          try { localStorage.setItem(SEAT, seat); } catch (err) {}
-          if (seat === "dm" && !loaded) seed();
-          enter();
-        };
-        if (pick !== "dm") return join();
-        auth.signInWithEmailAndPassword(window.GM_EMAIL, $("join-pw").value).then(join, () => say("Wrong password, or the GM account is not set up."));
+        const selectedUser = LOGIN_USERS.find(user => user.id === pick);
+        if (!selectedUser || !auth) return say("Choose a configured account.");
+        const password = $("join-pw").value;
+        if (!password) return say("Enter your password.");
+        auth.signInWithEmailAndPassword(selectedUser.email, password).then(() => {
+          say("Signed in. Loading campaign…");
+        }, () => {
+          say("Sign-in failed. Check the selected account and password, and confirm the account exists in Firebase Authentication.");
+        });
       };
 
       if (!window.firebase || window.FIREBASE_CONFIG.apiKey.startsWith("PASTE")) {
@@ -2517,8 +2563,33 @@
       auth = firebase.auth(); root = firebase.database().ref("campaign");
       firebase.database().ref(".info/connected").on("value", s => status(s.val() ? "Online" : "Offline"));
       auth.onAuthStateChanged(user => {
-        if (!user) return auth.signInAnonymously().catch(() => say("Enable Anonymous sign-in in Firebase."));
-        if (seat === "dm" && user.email !== window.GM_EMAIL) seat = null;
+        if (!user || user.isAnonymous) {
+          stopListening();
+          activeAuthUid = null;
+          seat = null;
+          isDm = false;
+          gate.classList.add("open");
+          fillSeats();
+          if (user && user.isAnonymous) auth.signOut().catch(() => say("Could not clear the previous anonymous session."));
+          else if (LOGIN_USERS.length) say("Choose your account and enter its password.");
+          return;
+        }
+        if (activeAuthUid !== user.uid) {
+          stopListening();
+          activeAuthUid = user.uid;
+        }
+        const selectedUser = LOGIN_USERS.find(item =>
+          item.email.toLowerCase() === String(user.email || "").toLowerCase()
+        );
+        if (!selectedUser) {
+          gate.classList.add("open");
+          say("This Firebase account is not in the configured user list.");
+          auth.signOut().catch(() => say("Could not sign out the unconfigured Firebase account."));
+          return;
+        }
+        seat = selectedUser.id;
+        isDm = seat === "dm";
+        try { localStorage.setItem(SEAT, seat); } catch (e) {}
         listen();
       });
 
