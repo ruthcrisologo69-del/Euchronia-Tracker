@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "campaign": {
+      "log": { ".read": "auth != null", ".write": "auth != null" },
+      "players": { ".read": "auth != null", ".write": "auth != null" },
+      "meta": { ".read": "auth != null", ".write": "auth != null && auth.token.email === 'gm@example.com'" }
+    }
+  }
+}

@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Euchronia Archetype &amp; Achievement Tracker — Live Party Sync</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & PURE VANILLA CSS (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-sanctuary: #0d1118;
+      --bg-panel: #141a24;
+      --bg-card: #1b2330;
+      --bg-input: #0a0e14;
+      --bg-hover: #242f40;
+      --border-subtle: #2b3648;
+      --border-gold: rgba(212, 175, 55, 0.55);
+      --text-parchment: #f5efe0;
+      --text-muted: #b8af98;
+      --text-dim: #8b836f;
+      --gold: #d4af37;
+      --gold-bright: #f5b935;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-display: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-sanctuary);
+      color: var(--text-parchment);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(212, 175, 55, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 10%, rgba(56, 189, 248, 0.05), transparent 38%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: 0.02em;
+    }
+
+    .font-mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Layout Helpers */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
+    /* Header & Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(13, 17, 24, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-sigil {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-parchment);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-parchment);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pill.live-pulse {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .dot.amber {
+      background: var(--amber);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-parchment);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: #46556e;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37 0%, #f5b935 100%);
+      color: #0b0e14;
+      border-color: #f5b935;
+      font-weight: 700;
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #e2be45 0%, #ffd05b 100%);
+      border-color: #ffd05b;
+    }
+
+    .btn-gold-soft {
+      background: rgba(212, 175, 55, 0.16);
+      color: #fde68a;
+      border-color: var(--border-gold);
+    }
+
+    .btn-gold-soft:hover {
+      background: rgba(212, 175, 55, 0.28);
+    }
+
+    .btn-emerald-soft {
+      background: var(--emerald-soft);
+      color: #a7f3d0;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-emerald-soft:hover {
+      background: rgba(16, 185, 129, 0.26);
+    }
+
+    .btn-rose-soft {
+      background: var(--rose-soft);
+      color: #fecdd3;
+      border-color: rgba(251, 113, 133, 0.4);
+    }
+
+    .btn-rose-soft:hover {
+      background: rgba(251, 113, 133, 0.28);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-parchment);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--gold);
+    }
+
+    /* Tab Bar */
+    .tabbar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .tabbar-inner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-parchment);
+      background: var(--bg-hover);
+    }
+
+    .tab-btn.active {
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--text-parchment);
+      border-color: var(--gold);
+    }
+
+    .tab-btn.dm-tab {
+      margin-left: auto;
+      color: #fde68a;
+    }
+
+    .tab-btn.dm-tab.active {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: var(--gold-bright);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Cards & Sections */
+    .main-area {
+      flex: 1;
+      padding-top: 22px;
+      padding-bottom: 40px;
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .panel.live-updated {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22), 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-parchment);
+    }
+
+    .panel-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px;
+    }
+
+    .card.unlocked {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .card.ready {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.07);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .progress-track.sm {
+      height: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--emerald) 100%);
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.done {
+      background: var(--emerald);
+    }
+
+    /* Tribe Strip */
+    .tribe-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(27, 35, 48, 0.72);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      margin-bottom: 14px;
+    }
+
+    /* Toast Notifications */
+    .toast-stack {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      color: var(--text-parchment);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast.success {
+      border-color: var(--emerald);
+      color: #d1fae5;
+    }
+
+    .toast.warn {
+      border-color: var(--amber);
+      color: #fef3c7;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(5, 8, 13, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .row-flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scroll-box {
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="container topbar-main">
+        <div class="brand-group">
+          <div class="brand-sigil">✦</div>
+          <div>
+            <h1 class="brand-title">Euchronia Archetype &amp; Achievement Tracker</h1>
+            <p class="brand-sub">Metaphor: ReFantazio D&amp;D 5e • No-Followers Campaign • Instant Refresh &amp; Live Multi-Tab Sync</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div id="live-sync-pill" class="pill" title="Synchronizes immediately across open tabs/windows and persists on refresh">
+            <span class="dot" id="live-sync-dot"></span>
+            <span id="live-sync-text">Live Sync Ready</span>
+          </div>
+
+          <div class="pill">
+            <span style="color: var(--text-muted);">Room:</span>
+            <strong id="header-room-code" style="color: var(--gold-bright);">------</strong>
+          </div>
+
+          <div class="pill">
+            <span style="color: var(--text-muted);">Role:</span>
+            <strong id="header-role-label" style="color: #a7f3d0;">Player</strong>
+          </div>
+
+          <button type="button" class="btn btn-gold btn-sm" onclick="copyInviteLink('player')">
+            Copy Player Link
+          </button>
+
+          <button type="button" class="btn btn-gold-soft btn-sm" onclick="openPasskeyModal('manage')">
+            DM Passkey
+          </button>
+
+          <button type="button" class="btn btn-sm" id="header-role-switch-btn" onclick="handleRoleButtonClick()">
+            DM View
+          </button>
+
+          <button type="button" class="btn btn-sm" onclick="openLobbyModal()">
+            Leave / Lobby
+          </button>
+        </div>
+      </div>
+
+      <!-- Player & DM Tabs -->
+      <nav class="tabbar" aria-label="Party and DM Tabs">
+        <div class="container tabbar-inner">
+          <div id="player-tabs-container" class="row-flex" style="gap: 6px; flex-wrap: nowrap;"></div>
+          <button type="button" class="tab-btn" style="color: #fde68a; border-color: var(--border-gold);" onclick="addPlayerTab()">
+            + Add Player
+          </button>
+          <button type="button" id="dm-only-tab-btn" class="tab-btn dm-tab" onclick="handleDmTabClick()">
+            <span>DM Only</span>
+            <span class="badge" id="dm-lock-badge" style="color: var(--gold-bright);">GM</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Active Tab Content -->
+    <main id="workspace" class="container main-area"></main>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- DM Passkey Modal (Set / Update / Verify / Clear) -->
+  <div id="passkey-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passkey-modal-title">
+    <div class="modal-box">
+      <div class="row-flex" style="justify-content: space-between; margin-bottom: 10px;">
+        <h3 id="passkey-modal-title" class="font-display" style="margin: 0; font-size: 18px; color: var(--gold-bright);">
+          DM Passkey Settings
+        </h3>
+        <button type="button" class="btn btn-sm" onclick="closePasskeyModal()">✕</button>
+      </div>
+
+      <p id="passkey-modal-desc" style="margin: 0 0 12px; font-size: 12px; color: var(--text-muted);"></p>
+
+      <div id="passkey-status-box" style="padding: 9px 12px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 11px; margin-bottom: 14px;"></div>
+
+      <form id="passkey-form" onsubmit="submitPasskeyForm(event)" style="display: flex; flex-direction: column; gap: 12px;">
+        <div id="passkey-current-wrap">
+          <label class="field-label" for="passkey-current-input">Current DM Passkey</label>
+          <input id="passkey-current-input" type="password" class="input" placeholder="Enter existing passkey..." autocomplete="off" />
+        </div>
+
+        <div id="passkey-new-wrap">
+          <label class="field-label" for="passkey-new-input" id="passkey-new-label">DM Passkey</label>
+          <input id="passkey-new-input" type="password" class="input" placeholder="Enter passkey (case-insensitive)..." autocomplete="off" />
+        </div>
+
+        <div id="passkey-confirm-wrap">
+          <label class="field-label" for="passkey-confirm-input">Confirm New Passkey</label>
+          <input id="passkey-confirm-input" type="password" class="input" placeholder="Re-enter passkey to confirm..." autocomplete="off" />
+        </div>
+
+        <div id="passkey-feedback" style="font-size: 12px; min-height: 18px; color: var(--rose);"></div>
+
+        <div class="row-flex" style="justify-content: space-between; padding-top: 4px;">
+          <button type="button" id="passkey-clear-btn" class="btn btn-rose-soft btn-sm" onclick="clearDmPasskey()">
+            Clear Passkey
+          </button>
+          <div class="row-flex">
+            <button type="button" class="btn btn-sm" onclick="closePasskeyModal()">Cancel</button>
+            <button type="submit" id="passkey-submit-btn" class="btn btn-gold btn-sm">Save Passkey</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Leave / Switch Room or Role Lobby Modal (Only shown on demand; never on reload) -->
+  <div id="lobby-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lobby-modal-title">
+    <div class="modal-box">
+      <div class="row-flex" style="justify-content: space-between; margin-bottom: 10px;">
+        <h3 id="lobby-modal-title" class="font-display" style="margin: 0; font-size: 18px; color: var(--gold-bright);">
+          Switch Room / Role
+        </h3>
+        <button type="button" class="btn btn-sm" onclick="closeLobbyModal()">✕</button>
+      </div>
+      <p style="margin: 0 0 14px; font-size: 12px; color: var(--text-muted);">
+        Your current session is saved automatically and persists across page refreshes. Use this dialog only when switching room codes or roles.
+      </p>
+
+      <form onsubmit="applyLobbySwitch(event)" style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label class="field-label" for="lobby-room-input">Room Code</label>
+          <div class="row-flex">
+            <input id="lobby-room-input" type="text" maxlength="14" class="input font-mono" style="flex: 1; text-transform: uppercase;" required />
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('lobby-room-input').value = randomRoomCode()">New Code</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="lobby-role-select">Session Role</label>
+          <select id="lobby-role-select" class="select">
+            <option value="player">Player (Player Tabs &amp; Live Sync)</option>
+            <option value="dm">Dungeon Master (Includes DM Only Tab)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="lobby-slot-select">Starting Player Tab</label>
+          <select id="lobby-slot-select" class="select"></select>
+        </div>
+
+        <div class="row-flex" style="justify-content: flex-end; padding-top: 6px;">
+          <button type="button" class="btn btn-sm" onclick="closeLobbyModal()">Cancel</button>
+          <button type="submit" class="btn btn-gold btn-sm">Enter Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-box">
+      <h3 id="reset-modal-title" class="font-display" style="margin: 0 0 8px; font-size: 18px; color: #fecdd3;">
+        Reset Campaign Data?
+      </h3>
+      <p style="margin: 0 0 16px; font-size: 12px; color: var(--text-muted); line-height: 1.55;">
+        This resets all player tabs, A-XP values, awakened Base Archetypes, and achievements in the current room back to the default 3-player starting state and broadcasts the reset to open tabs.
+      </p>
+      <div class="row-flex" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-sm" onclick="closeResetModal()">Cancel</button>
+        <button type="button" class="btn btn-rose-soft btn-sm" onclick="confirmResetCampaign()">Confirm Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script>
+    (function () {
+      "use strict";
+
+      // =======================================================================
+      // 2. CAMPAIGN DATA: RANKS 1–8, 9 EUCHRONIAN TRIBES & ALL 54 ARCHETYPES
+      // =======================================================================
+      const CHANNEL_NAME = "euchronia_archetype_live_sync_v1";
+      const STORAGE_PREFIX = "euchronia_v3_";
+      const LAST_SESSION_KEY = STORAGE_PREFIX + "last_session";
+
+      const RANK_THRESHOLDS = [
+        { rank: 1, minAxp: 0,    nextAxp: 100 },
+        { rank: 2, minAxp: 100,  nextAxp: 250 },
+        { rank: 3, minAxp: 250,  nextAxp: 450 },
+        { rank: 4, minAxp: 450,  nextAxp: 700 },
+        { rank: 5, minAxp: 700,  nextAxp: 1000 },
+        { rank: 6, minAxp: 1000, nextAxp: 1400 },
+        { rank: 7, minAxp: 1400, nextAxp: 1900 },
+        { rank: 8, minAxp: 1900, nextAxp: null }
+      ];
+
+      const TRIBES = [
+        {
+          name: "Clemar",
+          lore: "Sweeping curved temple horns and sturdy builds; the most populous and politically dominant tribe across Euchronia's military, court, and institutions.",
+          buff: "+2 STR or +1 STR / +1 CON; Martial/Athletics presence & commanding authority",
+          weak: "Magla/psychic pressure (+1d6 bonus magla/psychic damage or disadvantage on mind/magla saves)"
+        },
+        {
+          name: "Roussainte",
+          lore: "Tall, sharp-featured folk with long pointed ears and vigilant eyes; famed for natural athleticism, scouts, guards, and disciplined martial skill.",
+          buff: "+2 DEX or +1 DEX / +1 WIS; Keen perception, alert senses & agile footwork",
+          weak: "Heavy bludgeoning/force impact (+1d6 bonus damage from heavy slams/force hits when caught off-guard)"
+        },
+        {
+          name: "Eugief",
+          lore: "Small nocturnal bat-like folk with large sensitive ears and wing-membranes; acute hearing and quiet movement in shadowed enclaves.",
+          buff: "+2 DEX or +1 DEX / +1 CHA; Bat-eared perception, stealth/acrobatics & evasion edge",
+          weak: "Thunder/sonic & bright light bursts (disadvantage on CON saves vs. thunder/sonic or +1d6 burst)"
+        },
+        {
+          name: "Paripus",
+          lore: "Warm-blooded folk with animal ears and tails; known for emotional honesty, fierce loyalty, and physical drive despite urban marginalization.",
+          buff: "+2 STR or +1 STR / +1 DEX; Ferocious close-quarters instinct & athletic surge",
+          weak: "Cold/frost & restraint/control effects (hindered when chilled/pinned; +1d6 cold/restraint on failed saves)"
+        },
+        {
+          name: "Mustari",
+          lore: "Secretive island folk marked by a third eye and ceremonial masks; deeply attuned to ancient magla traditions and pagan lore.",
+          buff: "+2 INT or +1 INT / +1 WIS; Arcane/magla attunement & ancient lore insight",
+          weak: "Physical/piercing or slashing melee trauma (+1d6 bonus physical damage when struck up close)"
+        },
+        {
+          name: "Nidia",
+          lore: "Striking folk with iridescent hair and luminous eyes; gifted with natural glamour, social poise, and sharp reading of rooms and deals.",
+          buff: "+2 CHA or +1 CHA / +1 DEX; Charm, social poise & illusion/deception aptitude",
+          weak: "Radiant/true-sight or psychic backlash (disadvantage on saves against glamour-piercing/mind-rattling effects)"
+        },
+        {
+          name: "Ishkia",
+          lore: "Graceful feathered-wing folk with sharp observation; prized as scholars, couriers, and strategists with high-ground awareness.",
+          buff: "+2 WIS or +1 WIS / +1 INT; Winged aerial/high-ground mobility & eagle-eyed awareness",
+          weak: "Lightning/thunder & wind/knockdown gusts (vulnerable to high-altitude gusts, prone effects, or shock)"
+        },
+        {
+          name: "Rhoag",
+          lore: "Long-lived, dignified folk with natural facial markings; measured and enduring elders who serve as historians, advisors, and lorekeepers.",
+          buff: "+2 WIS or +1 WIS / +1 CON; Long-lived composure, history/insight expertise & charm/frighten resistance",
+          weak: "Cold/necrotic chill & slow base movement (lower base speed/agility; disadvantage on DEX saves vs. sudden bursts)"
+        },
+        {
+          name: "Elda",
+          lore: "Rare tribe lacking horns, wings, or tails; branded as tainted by Sanctist dogma yet carrying deep innate magla resilience and quiet grit.",
+          buff: "+2 CON or +1 CON / +1 WIS; Deep innate magla resilience & endurance through hardship",
+          weak: "Necrotic/dark magla strain & Sanctist stigma (heavy dark/magla pressure or social scrutiny)"
+        }
+      ];
+
+      const TRIBE_MAP = Object.fromEntries(TRIBES.map(t => [t.name, t]));
+
+      const ARCHETYPES = [
+        // Sovereign (1)
+        { id: "prince", lineage: "Prince", archetype: "Prince", tier: "Sovereign", ideals: "Unifying sovereign hope and buried truth of the realm", prereqText: "Sanctum/Story Milestone + Seeker Rank 4 (450 A-XP)", achievementText: "Claim the buried royal truth at a pivotal campaign turning point.", reqRanks: [{ archId: "seeker", minRank: 4 }], requiresAchievement: true },
+
+        // Seeker (4)
+        { id: "seeker", lineage: "Seeker", archetype: "Seeker", tier: "Base", ideals: "Truth, curiosity, charting the unseen road", prereqText: "Awakening Ideal OR Post-Awakening Seeker Achievement", achievementText: "Uncover a hidden truth or chart an unknown path.", reqRanks: [], requiresAchievement: true },
+        { id: "magic_seeker", lineage: "Seeker", archetype: "Magic Seeker", tier: "Adept", ideals: "Piercing arcane mysteries and exploiting weaknesses", prereqText: "Seeker Rank 4 (450 A-XP) + Mage Rank 2 (100 A-XP)", achievementText: "Exploit an elemental or arcane weakness to break a foe's ward.", reqRanks: [{ archId: "seeker", minRank: 4 }, { archId: "mage", minRank: 2 }], requiresAchievement: false },
+        { id: "soul_hacker", lineage: "Seeker", archetype: "Soul Hacker", tier: "Elite", ideals: "Exposing hidden mechanisms and turning enemy magla", prereqText: "Magic Seeker Rank 5 (700 A-XP) + Faker Rank 3 (250 A-XP)", achievementText: "Turn an enemy's magic, guard, or deception against them.", reqRanks: [{ archId: "magic_seeker", minRank: 5 }, { archId: "faker", minRank: 3 }], requiresAchievement: false },
+        { id: "royal_seeker", lineage: "Seeker", archetype: "Royal Seeker", tier: "Royal", ideals: "Guiding the realm with clear-eyed truth", prereqText: "Soul Hacker Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Lead the party through a major sanctum or crisis using foresight.", reqRanks: [{ archId: "soul_hacker", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Mage (4)
+        { id: "mage", lineage: "Mage", archetype: "Mage", tier: "Base", ideals: "Knowledge and mastery of magla", prereqText: "Awakening Ideal OR Post-Awakening Mage Achievement", achievementText: "Channel arcane knowledge or elemental precision to turn a fight.", reqRanks: [], requiresAchievement: true },
+        { id: "wizard", lineage: "Mage", archetype: "Wizard", tier: "Adept", ideals: "Disciplined spellcraft and multi-element command", prereqText: "Mage Rank 4 (450 A-XP)", achievementText: "Hit multiple targets or exploit two elemental weaknesses in one battle.", reqRanks: [{ archId: "mage", minRank: 4 }], requiresAchievement: false },
+        { id: "elemental_master", lineage: "Mage", archetype: "Elemental Master", tier: "Elite", ideals: "Supreme command over elemental forces", prereqText: "Wizard Rank 5 (700 A-XP) + Summoner Rank 3 (250 A-XP)", achievementText: "Defeat a major boss or elite threat with high-tier elemental magic.", reqRanks: [{ archId: "wizard", minRank: 5 }, { archId: "summoner", minRank: 3 }], requiresAchievement: false },
+        { id: "royal_mage", lineage: "Mage", archetype: "Royal Mage", tier: "Royal", ideals: "Sovereign arcane wisdom reshaping the battlefield", prereqText: "Elemental Master Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Master a high-tier trial or anchor the party with supreme spellcraft.", reqRanks: [{ archId: "elemental_master", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Warrior (4)
+        { id: "warrior", lineage: "Warrior", archetype: "Warrior", tier: "Base", ideals: "Courage and meeting danger head-on", prereqText: "Awakening Ideal OR Post-Awakening Warrior Achievement", achievementText: "Hold the front line or land a decisive strike against a strong foe.", reqRanks: [], requiresAchievement: true },
+        { id: "swordmaster", lineage: "Warrior", archetype: "Swordmaster", tier: "Adept", ideals: "Blade discipline and cutting cleanly through defenses", prereqText: "Warrior Rank 4 (450 A-XP)", achievementText: "Deliver a precision or multi-strike finisher breaking enemy momentum.", reqRanks: [{ archId: "warrior", minRank: 4 }], requiresAchievement: false },
+        { id: "samurai", lineage: "Warrior", archetype: "Samurai", tier: "Elite", ideals: "Calm lethal focus and honor under pressure", prereqText: "Swordmaster Rank 5 (700 A-XP) + Brawler Rank 3 (250 A-XP)", achievementText: "Defeat a dangerous foe with disciplined timing and martial blows.", reqRanks: [{ archId: "swordmaster", minRank: 5 }, { archId: "brawler", minRank: 3 }], requiresAchievement: false },
+        { id: "royal_warrior", lineage: "Warrior", archetype: "Royal Warrior", tier: "Royal", ideals: "Unconquerable valor inspiring every ally", prereqText: "Samurai Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Stand as an unbreakable vanguard in a major story or dragon trial.", reqRanks: [{ archId: "samurai", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Knight (4)
+        { id: "knight", lineage: "Knight", archetype: "Knight", tier: "Base", ideals: "Duty and protecting allies from harm", prereqText: "Awakening Ideal OR Post-Awakening Knight Achievement", achievementText: "Shield an ally from severe harm or hold a choke point under assault.", reqRanks: [], requiresAchievement: true },
+        { id: "magic_knight", lineage: "Knight", archetype: "Magic Knight", tier: "Adept", ideals: "Warded chivalry blending steel and protective magla", prereqText: "Knight Rank 4 (450 A-XP) + Mage Rank 2 (100 A-XP)", achievementText: "Combine guard/defensive stance with magla to protect the party.", reqRanks: [{ archId: "knight", minRank: 4 }, { archId: "mage", minRank: 2 }], requiresAchievement: false },
+        { id: "paladin", lineage: "Knight", archetype: "Paladin", tier: "Elite", ideals: "Radiant oath and purifying corruption", prereqText: "Magic Knight Rank 5 (700 A-XP) + Healer Rank 3 (250 A-XP)", achievementText: "Purge dark/cursed pressure or keep an endangered ally standing.", reqRanks: [{ archId: "magic_knight", minRank: 5 }, { archId: "healer", minRank: 3 }], requiresAchievement: false },
+        { id: "royal_knight", lineage: "Knight", archetype: "Royal Knight", tier: "Royal", ideals: "Sovereign bulwark impervious to despair", prereqText: "Paladin Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Anchor party survival through cataclysmic boss or sanctum trials.", reqRanks: [{ archId: "paladin", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Thief (4)
+        { id: "thief", lineage: "Thief", archetype: "Thief", tier: "Base", ideals: "Freedom, quick wit, reclaiming what others hoard", prereqText: "Awakening Ideal OR Post-Awakening Thief Achievement", achievementText: "Outmaneuver an ambush, slip past guards, or seize a critical edge.", reqRanks: [], requiresAchievement: true },
+        { id: "assassin", lineage: "Thief", archetype: "Assassin", tier: "Adept", ideals: "Silent precision striking weak points early", prereqText: "Thief Rank 4 (450 A-XP)", achievementText: "Land a high-impact ambush, crit, or takedown from advantage.", reqRanks: [{ archId: "thief", minRank: 4 }], requiresAchievement: false },
+        { id: "ninja", lineage: "Thief", archetype: "Ninja", tier: "Elite", ideals: "Shadow mastery and elusive speed", prereqText: "Assassin Rank 5 (700 A-XP) + Masked Dancer Rank 3 (250 A-XP)", achievementText: "Evade major threats while disrupting key targets or combos.", reqRanks: [{ archId: "assassin", minRank: 5 }, { archId: "masked_dancer", minRank: 3 }], requiresAchievement: false },
+        { id: "royal_thief", lineage: "Thief", archetype: "Royal Thief", tier: "Royal", ideals: "Stealing back destiny from entrenched tyranny", prereqText: "Ninja Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Pull off a pivotal infiltration or decisive strike against a major foe.", reqRanks: [{ archId: "ninja", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Masked Dancer (3)
+        { id: "masked_dancer", lineage: "Masked Dancer", archetype: "Masked Dancer", tier: "Base", ideals: "Expression, shifting personas, moving hearts", prereqText: "Awakening Ideal OR Post-Awakening Masked Dancer Achievement", achievementText: "Shift encounter momentum through performance, distraction, or morale.", reqRanks: [], requiresAchievement: true },
+        { id: "persona_master", lineage: "Masked Dancer", archetype: "Persona Master", tier: "Adept", ideals: "Fluid identity adapting to every moment", prereqText: "Masked Dancer Rank 4 (450 A-XP) + Faker Rank 2 (100 A-XP)", achievementText: "Adapt across multiple roles or buff/debuff swings in one fight.", reqRanks: [{ archId: "masked_dancer", minRank: 4 }, { archId: "faker", minRank: 2 }], requiresAchievement: false },
+        { id: "royal_dancer", lineage: "Masked Dancer", archetype: "Royal Dancer", tier: "Royal", ideals: "Captivating the stage of fate to rally hope", prereqText: "Persona Master Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Inspire a major breakthrough or turn a climactic battle.", reqRanks: [{ archId: "persona_master", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Summoner (3)
+        { id: "summoner", lineage: "Summoner", archetype: "Summoner", tier: "Base", ideals: "Bonds beyond the present and honoring old pacts", prereqText: "Awakening Ideal OR Post-Awakening Summoner Achievement", achievementText: "Forge a meaningful bond or call forth aid in a dire moment.", reqRanks: [], requiresAchievement: true },
+        { id: "devil_summoner", lineage: "Summoner", archetype: "Devil Summoner", tier: "Adept", ideals: "Commanding fierce ancient forces without losing self", prereqText: "Summoner Rank 4 (450 A-XP) + Mage Rank 2 (100 A-XP)", achievementText: "Bind or command potent summoned pressure against tough foes.", reqRanks: [{ archId: "summoner", minRank: 4 }, { archId: "mage", minRank: 2 }], requiresAchievement: false },
+        { id: "royal_summoner", lineage: "Summoner", archetype: "Royal Summoner", tier: "Royal", ideals: "Uniting ancient legacies in service of the future", prereqText: "Devil Summoner Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Invoke supreme summoned might in a high-tier trial or finale arc.", reqRanks: [{ archId: "devil_summoner", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Berserker (3)
+        { id: "berserker", lineage: "Berserker", archetype: "Berserker", tier: "Base", ideals: "Unbound passion and refusing to be caged by fear", prereqText: "Awakening Ideal OR Post-Awakening Berserker Achievement", achievementText: "Break through overwhelming odds with fearless resolve.", reqRanks: [], requiresAchievement: true },
+        { id: "destroyer", lineage: "Berserker", archetype: "Destroyer", tier: "Adept", ideals: "Shattering heavy obstacles and armored foes", prereqText: "Berserker Rank 4 (450 A-XP)", achievementText: "Smash through heavy defenses, multi-part foes, or high-HP targets.", reqRanks: [{ archId: "berserker", minRank: 4 }], requiresAchievement: false },
+        { id: "royal_berserker", lineage: "Berserker", archetype: "Royal Berserker", tier: "Royal", ideals: "Channeling fierce wrath into unstoppable liberation", prereqText: "Destroyer Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Unleash devastating frontline power against a late-game boss.", reqRanks: [{ archId: "destroyer", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Gunner (4)
+        { id: "gunner", lineage: "Gunner", archetype: "Gunner", tier: "Base", ideals: "Clear aim and calm nerve answering from afar", prereqText: "Awakening Ideal OR Post-Awakening Gunner Achievement", achievementText: "Neutralize a key threat or land a clutch ranged shot.", reqRanks: [], requiresAchievement: true },
+        { id: "sniper", lineage: "Gunner", archetype: "Sniper", tier: "Adept", ideals: "Patience and pinpoint accuracy at long range", prereqText: "Gunner Rank 4 (450 A-XP)", achievementText: "Score a pivotal long-range hit or drop a priority target early.", reqRanks: [{ archId: "gunner", minRank: 4 }], requiresAchievement: false },
+        { id: "dragoon", lineage: "Gunner", archetype: "Dragoon", tier: "Elite", ideals: "Steadiness against colossal beasts and dragons", prereqText: "Sniper Rank 5 (700 A-XP) + Knight Rank 3 (250 A-XP)", achievementText: "Cripple or defeat a colossal beast, dragon, or monstrous boss.", reqRanks: [{ archId: "sniper", minRank: 5 }, { archId: "knight", minRank: 3 }], requiresAchievement: false },
+        { id: "royal_gunner", lineage: "Gunner", archetype: "Royal Gunner", tier: "Royal", ideals: "Decisive marksmanship ending crises cleanly", prereqText: "Dragoon Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Deliver a decisive ranged strike in a high-stakes boss or trial.", reqRanks: [{ archId: "dragoon", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Healer (3)
+        { id: "healer", lineage: "Healer", archetype: "Healer", tier: "Base", ideals: "Compassion and preserving life", prereqText: "Awakening Ideal OR Post-Awakening Healer Achievement", achievementText: "Pull an ally back from the brink or mend severe wounds in crisis.", reqRanks: [], requiresAchievement: true },
+        { id: "cleric", lineage: "Healer", archetype: "Cleric", tier: "Adept", ideals: "Steadfast grace and cleansing affliction", prereqText: "Healer Rank 4 (450 A-XP)", achievementText: "Cleanse nasty status effects or sustain the party through boss damage.", reqRanks: [{ archId: "healer", minRank: 4 }], requiresAchievement: false },
+        { id: "savior", lineage: "Healer", archetype: "Savior", tier: "Elite", ideals: "Unwavering mercy defying despair", prereqText: "Cleric Rank 5 (700 A-XP) + Commander Rank 3 (250 A-XP)", achievementText: "Save the party from a near-wipe or turn a desperate recovery.", reqRanks: [{ archId: "cleric", minRank: 5 }, { archId: "commander", minRank: 3 }], requiresAchievement: false },
+
+        // Brawler (3)
+        { id: "brawler", lineage: "Brawler", archetype: "Brawler", tier: "Base", ideals: "Self-reliance and standing tall with grit", prereqText: "Awakening Ideal OR Post-Awakening Brawler Achievement", achievementText: "Win a tough close-quarters clash or endure heavy punishment.", reqRanks: [], requiresAchievement: true },
+        { id: "pugilist", lineage: "Brawler", archetype: "Pugilist", tier: "Adept", ideals: "Relentless rhythm and close-range pressure", prereqText: "Brawler Rank 4 (450 A-XP)", achievementText: "Chain close-quarters strikes or stagger a tough melee foe.", reqRanks: [{ archId: "brawler", minRank: 4 }], requiresAchievement: false },
+        { id: "martial_artist", lineage: "Brawler", archetype: "Martial Artist", tier: "Elite", ideals: "Harmony of body and spirit", prereqText: "Pugilist Rank 5 (700 A-XP) + Warrior Rank 3 (250 A-XP)", achievementText: "Show peak close-quarters mastery against an elite or boss.", reqRanks: [{ archId: "pugilist", minRank: 5 }, { archId: "warrior", minRank: 3 }], requiresAchievement: false },
+
+        // Faker (3)
+        { id: "faker", lineage: "Faker", archetype: "Faker", tier: "Base", ideals: "Cleverness and subverting rigid authority", prereqText: "Awakening Ideal OR Post-Awakening Faker Achievement", achievementText: "Outsmart a stronger foe, bluff past trouble, or flip bad odds.", reqRanks: [], requiresAchievement: true },
+        { id: "trickster", lineage: "Faker", archetype: "Trickster", tier: "Adept", ideals: "Unpredictability disrupting enemy plans", prereqText: "Faker Rank 4 (450 A-XP)", achievementText: "Disrupt a boss's buff/actions or punish enemy overconfidence.", reqRanks: [{ archId: "faker", minRank: 4 }], requiresAchievement: false },
+        { id: "royal_faker", lineage: "Faker", archetype: "Royal Faker", tier: "Royal", ideals: "Outplaying fate when stacked against you", prereqText: "Trickster Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Pull off a game-changing gambit in a major encounter.", reqRanks: [{ archId: "trickster", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Commander (4)
+        { id: "commander", lineage: "Commander", archetype: "Commander", tier: "Base", ideals: "Unity and turning scattered effort into shared strength", prereqText: "Awakening Ideal OR Post-Awakening Commander Achievement", achievementText: "Coordinate allies for a strong play or rally under pressure.", reqRanks: [], requiresAchievement: true },
+        { id: "general", lineage: "Commander", archetype: "General", tier: "Adept", ideals: "Strategic command and decisive formations", prereqText: "Commander Rank 4 (450 A-XP)", achievementText: "Lead the party cleanly through a multi-wave or tactical fight.", reqRanks: [{ archId: "commander", minRank: 4 }], requiresAchievement: false },
+        { id: "warlord", lineage: "Commander", archetype: "Warlord", tier: "Elite", ideals: "Commanding presence multiplying team strikes", prereqText: "General Rank 5 (700 A-XP) + Knight Rank 3 (250 A-XP)", achievementText: "Orchestrate high-impact Synthesis combos or buff swings.", reqRanks: [{ archId: "general", minRank: 5 }, { archId: "knight", minRank: 3 }], requiresAchievement: false },
+        { id: "royal_commander", lineage: "Commander", archetype: "Royal Commander", tier: "Royal", ideals: "Sovereign leadership uniting ideals toward dawn", prereqText: "Warlord Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Command the party to victory in a defining milestone or trial.", reqRanks: [{ archId: "warlord", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+
+        // Merchant (4)
+        { id: "merchant", lineage: "Merchant", archetype: "Merchant", tier: "Base", ideals: "Resourcefulness and turning opportunity into survival", prereqText: "Awakening Ideal OR Post-Awakening Merchant Achievement", achievementText: "Secure vital resources, negotiate leverage, or turn coin into a win.", reqRanks: [], requiresAchievement: true },
+        { id: "tycoon", lineage: "Merchant", archetype: "Tycoon", tier: "Adept", ideals: "Bold investment and commanding leverage", prereqText: "Merchant Rank 4 (450 A-XP)", achievementText: "Leverage wealth, supplies, or trade-offs to overpower a challenge.", reqRanks: [{ archId: "merchant", minRank: 4 }], requiresAchievement: false },
+        { id: "grand_magnate", lineage: "Merchant", archetype: "Grand Magnate", tier: "Elite", ideals: "Mastery of scale, logistics, and high-value strikes", prereqText: "Tycoon Rank 5 (700 A-XP) + Faker Rank 3 (250 A-XP)", achievementText: "Execute an audacious high-value maneuver or finish a tough foe.", reqRanks: [{ archId: "tycoon", minRank: 5 }, { archId: "faker", minRank: 3 }], requiresAchievement: false },
+        { id: "royal_merchant", lineage: "Merchant", archetype: "Royal Merchant", tier: "Royal", ideals: "Prosperity lifting the realm rather than hoarding power", prereqText: "Tycoon Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Turn resource mastery into a decisive late-game victory.", reqRanks: [{ archId: "tycoon", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false }
+      ];
+
+      const ARCH_BY_ID = Object.fromEntries(ARCHETYPES.map(a => [a.id, a]));
+      const LINEAGES = Array.from(new Set(ARCHETYPES.map(a => a.lineage)));
+
+      function getBaseArchetypes() {
+        return ARCHETYPES.filter(a => a.tier === "Base");
+      }
+
+      function createBlankAxpMap() {
+        const map = {};
+        for (const a of ARCHETYPES) map[a.id] = 0;
+        return map;
+      }
+
+      function createDefaultRoomData() {
+        return {
+          allPlayersAwakened: false,
+          dmOverride: false,
+          dmPasskeyNormalized: "", // empty = no passkey set yet
+          updatedAt: Date.now(),
+          lastEditSummary: "Room initialized",
+          players: [
+            {
+              id: "player_1",
+              tabLabel: "Player 1 — Will",
+              characterName: "Will",
+              race: "Elda",
+              declaredIdeal: "",
+              awakenedBaseId: null,
+              awakenedSession1: true,
+              selectedArchetypeId: "seeker",
+              unlockedIds: [],
+              axpByArchetype: createBlankAxpMap(),
+              completedArchetypeAchs: {},
+              customAchievements: []
+            },
+            {
+              id: "player_2",
+              tabLabel: "Player 2",
+              characterName: "Player 2",
+              race: "Clemar",
+              declaredIdeal: "",
+              awakenedBaseId: null,
+              awakenedSession1: false,
+              selectedArchetypeId: "warrior",
+              unlockedIds: [],
+              axpByArchetype: createBlankAxpMap(),
+              completedArchetypeAchs: {},
+              customAchievements: []
+            },
+            {
+              id: "player_3",
+              tabLabel: "Player 3",
+              characterName: "Player 3",
+              race: "Roussainte",
+              declaredIdeal: "",
+              awakenedBaseId: null,
+              awakenedSession1: false,
+              selectedArchetypeId: "knight",
+              unlockedIds: [],
+              axpByArchetype: createBlankAxpMap(),
+              completedArchetypeAchs: {},
+              customAchievements: []
+            }
+          ]
+        };
+      }
+
+      function normalizeRoomData(raw) {
+        const def = createDefaultRoomData();
+        if (!raw || typeof raw !== "object") return def;
+        const merged = Object.assign({}, def, raw);
+        merged.allPlayersAwakened = Boolean(merged.allPlayersAwakened);
+        merged.dmOverride = Boolean(merged.dmOverride);
+        merged.dmPasskeyNormalized = typeof merged.dmPasskeyNormalized === "string" ? merged.dmPasskeyNormalized.trim().toLowerCase() : "";
+        merged.updatedAt = Number(merged.updatedAt) || Date.now();
+        merged.lastEditSummary = typeof merged.lastEditSummary === "string" ? merged.lastEditSummary : "Synced";
+
+        if (!Array.isArray(merged.players) || merged.players.length === 0) {
+          merged.players = def.players;
+        } else {
+          merged.players = merged.players.map((p, idx) => ({
+            id: p.id || ("player_" + (idx + 1)),
+            tabLabel: p.tabLabel || ("Player " + (idx + 1)),
+            characterName: p.characterName || ("Player " + (idx + 1)),
+            race: TRIBE_MAP[p.race] ? p.race : "Clemar",
+            declaredIdeal: p.declaredIdeal || "",
+            awakenedBaseId: p.awakenedBaseId && ARCH_BY_ID[p.awakenedBaseId] ? p.awakenedBaseId : null,
+            awakenedSession1: Boolean(p.awakenedSession1),
+            selectedArchetypeId: p.selectedArchetypeId && ARCH_BY_ID[p.selectedArchetypeId] ? p.selectedArchetypeId : "seeker",
+            unlockedIds: Array.isArray(p.unlockedIds) ? p.unlockedIds.filter(id => ARCH_BY_ID[id]) : [],
+            axpByArchetype: Object.assign(createBlankAxpMap(), p.axpByArchetype || {}),
+            completedArchetypeAchs: p.completedArchetypeAchs && typeof p.completedArchetypeAchs === "object" ? p.completedArchetypeAchs : {},
+            customAchievements: Array.isArray(p.customAchievements) ? p.customAchievements : []
+          }));
+        }
+        return merged;
+      }
+
+      // =======================================================================
+      // 3. INSTANT REFRESH PERSISTENCE (URL HASH + LOCALSTORAGE, NO LOGIN WALL)
+      // =======================================================================
+      function randomRoomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 6; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      function readSavedLastSession() {
+        try {
+          const raw = localStorage.getItem(LAST_SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && parsed.room) {
+            return parsed;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function parseHashAndQuerySession() {
+        const lastSaved = readSavedLastSession();
+        let room = "";
+        let role = "";
+        let tabMode = "";
+        let playerId = "";
+        let embeddedPayload = null;
+
+        // Check URL hash (#room=...&role=...&tab=...&player=...&d=...)
+        const hashRaw = (window.location.hash || "").replace(/^#/, "");
+        if (hashRaw) {
+          const params = new URLSearchParams(hashRaw);
+          room = (params.get("room") || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+          role = (params.get("role") || "").trim().toLowerCase();
+          tabMode = (params.get("tab") || "").trim().toLowerCase();
+          playerId = (params.get("player") || "").trim();
+          const encodedData = params.get("d");
+          if (encodedData) {
+            try {
+              const jsonStr = decodeURIComponent(escape(atob(encodedData)));
+              embeddedPayload = JSON.parse(jsonStr);
+            } catch (e) {}
+          }
+        }
+
+        // Also support query string if opened via ?room=...&role=...
+        try {
+          const q = new URLSearchParams(window.location.search);
+          if (!room && q.get("room")) {
+            room = q.get("room").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+          }
+          if (!role && q.get("role")) {
+            role = q.get("role").trim().toLowerCase();
+          }
+        } catch (e) {}
+
+        if (!room) {
+          room = (lastSaved && lastSaved.room) ? lastSaved.room : randomRoomCode();
+        }
+        if (role !== "dm" && role !== "player") {
+          role = (lastSaved && (lastSaved.role === "dm" || lastSaved.role === "player")) ? lastSaved.role : "dm";
+        }
+        if (tabMode !== "dm" && tabMode !== "player") {
+          tabMode = (lastSaved && (lastSaved.tabMode === "dm" || lastSaved.tabMode === "player")) ? lastSaved.tabMode : (role === "dm" ? "dm" : "player");
+        }
+        if (!playerId && lastSaved && lastSaved.playerId) {
+          playerId = lastSaved.playerId;
+        }
+
+        return {
+          room,
+          role,
+          tabMode,
+          playerId: playerId || "player_1",
+          embeddedPayload
+        };
+      }
+
+      const initialSession = parseHashAndQuerySession();
+
+      let currentRoom = initialSession.room;
+      let currentRole = initialSession.role; // 'dm' | 'player'
+      let activeTabMode = initialSession.tabMode; // 'player' | 'dm'
+      let activePlayerId = initialSession.playerId;
+      let filterStatus = "All";
+      let filterLineage = "All";
+      let searchQuery = "";
+      let dmUnlockedForSession = (currentRole === "dm");
+
+      function roomStorageKey(code) {
+        return STORAGE_PREFIX + "room_" + code;
+      }
+
+      function loadRoomFromStorage(code) {
+        try {
+          const raw = localStorage.getItem(roomStorageKey(code));
+          if (!raw) return null;
+          return normalizeRoomData(JSON.parse(raw));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveRoomToStorage(code, data) {
+        try {
+          localStorage.setItem(roomStorageKey(code), JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      // Merge embedded hash state if newer than local storage
+      let roomData = loadRoomFromStorage(currentRoom) || createDefaultRoomData();
+      if (initialSession.embeddedPayload && typeof initialSession.embeddedPayload === "object") {
+        const candidate = normalizeRoomData(initialSession.embeddedPayload);
+        if (candidate.updatedAt >= roomData.updatedAt) {
+          roomData = candidate;
+          saveRoomToStorage(currentRoom, roomData);
+        }
+      }
+
+      if (!roomData.players.some(p => p.id === activePlayerId)) {
+        activePlayerId = roomData.players[0].id;
+      }
+
+      function persistSessionPointer() {
+        try {
+          localStorage.setItem(LAST_SESSION_KEY, JSON.stringify({
+            room: currentRoom,
+            role: currentRole,
+            tabMode: activeTabMode,
+            playerId: activePlayerId
+          }));
+        } catch (e) {}
+
+        // Update URL hash without reloading so F5 / refresh keeps exact room, role & tab
+        try {
+          const hashParams = new URLSearchParams();
+          hashParams.set("room", currentRoom);
+          hashParams.set("role", currentRole);
+          hashParams.set("tab", activeTabMode);
+          hashParams.set("player", activePlayerId);
+          window.history.replaceState(null, "", "#" + hashParams.toString());
+        } catch (e) {
+          window.location.hash = "room=" + encodeURIComponent(currentRoom) + "&role=" + encodeURIComponent(currentRole);
+        }
+      }
+
+      // =======================================================================
+      // 4. REAL-TIME MULTI-TAB / MULTI-WINDOW SYNCHRONIZATION (ZERO REFRESH)
+      // =======================================================================
+      const senderInstanceId = "tab_" + Math.random().toString(36).slice(2, 10);
+      let broadcastChannel = null;
+
+      try {
+        if ("BroadcastChannel" in window) {
+          broadcastChannel = new BroadcastChannel(CHANNEL_NAME);
+          broadcastChannel.onmessage = function (event) {
+            const msg = event.data;
+            if (!msg || typeof msg !== "object") return;
+            if (msg.senderId === senderInstanceId) return;
+            if (msg.room !== currentRoom) return;
+            if (msg.type === "STATE_UPDATE" && msg.payload) {
+              applyIncomingRemoteState(msg.payload, msg.summary || "Live update from another tab");
+            }
+          };
+        }
+      } catch (e) {}
+
+      // Cross-tab fallback via storage event
+      window.addEventListener("storage", function (event) {
+        if (!event.key) return;
+        if (event.key === roomStorageKey(currentRoom) && event.newValue) {
+          try {
+            const parsed = JSON.parse(event.newValue);
+            applyIncomingRemoteState(parsed, parsed.lastEditSummary || "Live sync update");
+          } catch (e) {}
+        }
+      });
+
+      function applyIncomingRemoteState(incomingRaw, summaryText) {
+        const normalized = normalizeRoomData(incomingRaw);
+        roomData = normalized;
+        saveRoomToStorage(currentRoom, roomData);
+
+        if (!roomData.players.some(p => p.id === activePlayerId)) {
+          activePlayerId = roomData.players[0].id;
+        }
+
+        renderAll(true);
+        pulseLiveIndicator(summaryText);
+      }
+
+      function saveAndBroadcast(summaryText) {
+        roomData.updatedAt = Date.now();
+        roomData.lastEditSummary = summaryText || "Updated";
+        saveRoomToStorage(currentRoom, roomData);
+        persistSessionPointer();
+
+        try {
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({
+              type: "STATE_UPDATE",
+              senderId: senderInstanceId,
+              room: currentRoom,
+              summary: roomData.lastEditSummary,
+              payload: roomData
+            });
+          }
+        } catch (e) {}
+      }
+
+      let pulseTimer = null;
+      function pulseLiveIndicator(label) {
+        const pill = document.getElementById("live-sync-pill");
+        const text = document.getElementById("live-sync-text");
+        if (text) text.textContent = label || "Live Synced";
+        if (pill) {
+          pill.classList.add("live-pulse");
+          clearTimeout(pulseTimer);
+          pulseTimer = setTimeout(function () {
+            pill.classList.remove("live-pulse");
+            if (text) text.textContent = "Live Sync Ready";
+          }, 1600);
+        }
+      }
+
+      // =======================================================================
+      // 5. RANK & PREREQUISITE ENGINE
+      // =======================================================================
+      function computeRank(axpRaw) {
+        const axp = Math.max(0, Math.floor(Number(axpRaw) || 0));
+        let cur = RANK_THRESHOLDS[0];
+        for (const t of RANK_THRESHOLDS) {
+          if (axp >= t.minAxp) cur = t;
+        }
+        if (cur.nextAxp === null) {
+          return { rank: 8, axp: axp, minAxp: cur.minAxp, nextAxp: null, pct: 100 };
+        }
+        const pct = Math.min(100, Math.max(0, Math.round(((axp - cur.minAxp) / (cur.nextAxp - cur.minAxp)) * 100)));
+        return { rank: cur.rank, axp: axp, minAxp: cur.minAxp, nextAxp: cur.nextAxp, pct: pct };
+      }
+
+      function evaluateArchetype(player, arch) {
+        const isUnlocked = player.unlockedIds.includes(arch.id);
+
+        const rankChecks = arch.reqRanks.map(function (req) {
+          const reqArch = ARCH_BY_ID[req.archId];
+          const threshold = RANK_THRESHOLDS.find(t => t.rank === req.minRank) || RANK_THRESHOLDS[0];
+          const requiredAxp = threshold.minAxp;
+          const currentAxp = Number(player.axpByArchetype[req.archId] || 0);
+          const currentRank = computeRank(currentAxp).rank;
+          const reqUnlocked = player.unlockedIds.includes(req.archId);
+          const met = reqUnlocked && currentRank >= req.minRank;
+          const pct = requiredAxp === 0
+            ? (reqUnlocked ? 100 : 0)
+            : Math.min(100, Math.round((currentAxp / requiredAxp) * 100));
+
+          return {
+            archId: req.archId,
+            archName: reqArch ? reqArch.archetype : req.archId,
+            minRank: req.minRank,
+            requiredAxp: requiredAxp,
+            currentAxp: currentAxp,
+            currentRank: currentRank,
+            reqUnlocked: reqUnlocked,
+            met: met,
+            pct: pct
+          };
+        });
+
+        const allRanksMet = rankChecks.every(r => r.met);
+        const achDone = Boolean(player.completedArchetypeAchs[arch.id]);
+
+        let ready = false;
+        let reason = "";
+
+        if (isUnlocked) {
+          ready = true;
+        } else if (arch.tier === "Base") {
+          if (player.awakenedBaseId === arch.id) {
+            ready = true;
+          } else if (!roomData.allPlayersAwakened) {
+            reason = "Requires 'All Players Awakened: ON' in DM Only tab.";
+          } else if (!achDone) {
+            reason = "Requires completing this Base Archetype achievement.";
+          } else {
+            ready = true;
+          }
+        } else if (arch.id === "prince") {
+          if (!allRanksMet) {
+            reason = "Requires Seeker Rank 4 (450 A-XP).";
+          } else if (!achDone) {
+            reason = "Requires completing the Prince sanctum/story achievement.";
+          } else {
+            ready = true;
+          }
+        } else {
+          ready = allRanksMet;
+          if (!allRanksMet) {
+            reason = "Rank prerequisite not yet reached.";
+          }
+        }
+
+        return {
+          isUnlocked: isUnlocked,
+          ready: ready,
+          status: isUnlocked ? "unlocked" : (ready ? "ready" : "locked"),
+          rankChecks: rankChecks,
+          achDone: achDone,
+          reason: reason
+        };
+      }
+
+      // =======================================================================
+      // 6. DM PASSKEY MANAGEMENT (SET, UPDATE, VERIFY, CLEAR)
+      // =======================================================================
+      let passkeyModalMode = "manage"; // "manage" | "unlock_dm"
+
+      function normalizePasskey(val) {
+        return String(val || "").trim().toLowerCase();
+      }
+
+      window.openPasskeyModal = function (mode) {
+        passkeyModalMode = mode || "manage";
+        const hasPasskey = Boolean(roomData.dmPasskeyNormalized);
+        const modal = document.getElementById("passkey-modal");
+        const title = document.getElementById("passkey-modal-title");
+        const desc = document.getElementById("passkey-modal-desc");
+        const statusBox = document.getElementById("passkey-status-box");
+        const curWrap = document.getElementById("passkey-current-wrap");
+        const newWrap = document.getElementById("passkey-new-wrap");
+        const newLabel = document.getElementById("passkey-new-label");
+        const confirmWrap = document.getElementById("passkey-confirm-wrap");
+        const clearBtn = document.getElementById("passkey-clear-btn");
+        const submitBtn = document.getElementById("passkey-submit-btn");
+        const feedback = document.getElementById("passkey-feedback");
+
+        document.getElementById("passkey-current-input").value = "";
+        document.getElementById("passkey-new-input").value = "";
+        document.getElementById("passkey-confirm-input").value = "";
+        feedback.textContent = "";
+
+        if (passkeyModalMode === "unlock_dm" && hasPasskey) {
+          title.textContent = "Unlock DM Only Tab";
+          desc.textContent = "Enter the room's DM passkey (case-insensitive) to open the DM Only tab.";
+          statusBox.innerHTML = 'Status: <strong style="color: #fde68a;">Passkey Protected</strong> • Enter passkey below to unlock.';
+          curWrap.classList.add("hidden");
+          newWrap.classList.remove("hidden");
+          newLabel.textContent = "DM Passkey";
+          confirmWrap.classList.add("hidden");
+          clearBtn.classList.add("hidden");
+          submitBtn.textContent = "Unlock DM Tab";
+        } else {
+          title.textContent = hasPasskey ? "Update or Clear DM Passkey" : "Set DM Passkey";
+          desc.textContent = hasPasskey
+            ? "A DM passkey is currently active for this room. Enter the current passkey to set a new one or clear it."
+            : "Set an optional passkey for the DM Only tab (trimmed & case-insensitive). Leave blank if you prefer open DM access.";
+          statusBox.innerHTML = hasPasskey
+            ? 'Status: <strong style="color: #a7f3d0;">Passkey Set</strong> • Required when switching from Player View to DM Only.'
+            : 'Status: <strong style="color: var(--text-muted);">No Passkey Set</strong> • Anyone clicking DM View can open DM Only.';
+
+          curWrap.classList.toggle("hidden", !hasPasskey);
+          newWrap.classList.remove("hidden");
+          newLabel.textContent = hasPasskey ? "New DM Passkey" : "DM Passkey";
+          confirmWrap.classList.remove("hidden");
+          clearBtn.classList.toggle("hidden", !hasPasskey);
+          submitBtn.textContent = hasPasskey ? "Update Passkey" : "Save Passkey";
+        }
+
+        modal.classList.add("open");
+        setTimeout(function () {
+          const focusEl = (!curWrap.classList.contains("hidden"))
+            ? document.getElementById("passkey-current-input")
+            : document.getElementById("passkey-new-input");
+          if (focusEl) focusEl.focus();
+        }, 30);
+      };
+
+      window.closePasskeyModal = function () {
+        document.getElementById("passkey-modal").classList.remove("open");
+      };
+
+      window.submitPasskeyForm = function (event) {
+        event.preventDefault();
+        const feedback = document.getElementById("passkey-feedback");
+        const hasPasskey = Boolean(roomData.dmPasskeyNormalized);
+
+        if (passkeyModalMode === "unlock_dm" && hasPasskey) {
+          const entered = normalizePasskey(document.getElementById("passkey-new-input").value);
+          if (!entered) {
+            feedback.textContent = "Please enter the DM passkey.";
+            return;
+          }
+          if (entered !== roomData.dmPasskeyNormalized) {
+            feedback.textContent = "Incorrect DM passkey. Try again.";
+            return;
+          }
+          dmUnlockedForSession = true;
+          currentRole = "dm";
+          activeTabMode = "dm";
+          closePasskeyModal();
+          persistSessionPointer();
+          renderAll(false);
+          showToast("DM Only tab unlocked.", "success");
+          return;
+        }
+
+        // Setting or updating passkey
+        if (hasPasskey) {
+          const currentEntered = normalizePasskey(document.getElementById("passkey-current-input").value);
+          if (currentEntered !== roomData.dmPasskeyNormalized) {
+            feedback.textContent = "Current passkey does not match.";
+            return;
+          }
+        }
+
+        const nextKey = normalizePasskey(document.getElementById("passkey-new-input").value);
+        const confirmKey = normalizePasskey(document.getElementById("passkey-confirm-input").value);
+
+        if (!nextKey) {
+          feedback.textContent = "Enter a passkey or click 'Clear Passkey' to remove protection.";
+          return;
+        }
+        if (nextKey !== confirmKey) {
+          feedback.textContent = "Passkey and confirmation do not match.";
+          return;
+        }
+
+        roomData.dmPasskeyNormalized = nextKey;
+        dmUnlockedForSession = true;
+        currentRole = "dm";
+        activeTabMode = "dm";
+        closePasskeyModal();
+        saveAndBroadcast("Updated DM passkey");
+        renderAll(false);
+        showToast("DM passkey saved and synced across tabs.", "success");
+      };
+
+      window.clearDmPasskey = function () {
+        const feedback = document.getElementById("passkey-feedback");
+        if (roomData.dmPasskeyNormalized) {
+          const currentEntered = normalizePasskey(document.getElementById("passkey-current-input").value);
+          if (currentEntered !== roomData.dmPasskeyNormalized) {
+            feedback.textContent = "Enter the current DM passkey above before clearing it.";
+            return;
+          }
+        }
+        roomData.dmPasskeyNormalized = "";
+        dmUnlockedForSession = true;
+        closePasskeyModal();
+        saveAndBroadcast("Cleared DM passkey");
+        renderAll(false);
+        showToast("DM passkey cleared.", "info");
+      };
+
+      // =======================================================================
+      // 7. NAVIGATION, ROLE SWITCHING & LOBBY MODAL
+      // =======================================================================
+      function getActivePlayer() {
+        let p = roomData.players.find(item => item.id === activePlayerId);
+        if (!p) {
+          p = roomData.players[0];
+          activePlayerId = p.id;
+        }
+        return p;
+      }
+
+      window.selectPlayerTab = function (playerId) {
+        if (!roomData.players.some(p => p.id === playerId)) return;
+        activeTabMode = "player";
+        activePlayerId = playerId;
+        persistSessionPointer();
+        renderAll(false);
+      };
+
+      window.handleDmTabClick = function () {
+        if (roomData.dmPasskeyNormalized && !dmUnlockedForSession) {
+          openPasskeyModal("unlock_dm");
+          return;
+        }
+        currentRole = "dm";
+        dmUnlockedForSession = true;
+        activeTabMode = "dm";
+        persistSessionPointer();
+        renderAll(false);
+      };
+
+      window.handleRoleButtonClick = function () {
+        if (activeTabMode === "dm") {
+          // Switch to Player Tab View without losing DM session auth
+          activeTabMode = "player";
+          persistSessionPointer();
+          renderAll(false);
+          showToast("Switched to Player Tab View (live synced with DM edits).", "info");
+        } else {
+          window.handleDmTabClick();
+        }
+      };
+
+      window.openLobbyModal = function () {
+        document.getElementById("lobby-room-input").value = currentRoom;
+        document.getElementById("lobby-role-select").value = currentRole;
+        const slotSel = document.getElementById("lobby-slot-select");
+        slotSel.innerHTML = roomData.players.map(p =>
+          '<option value="' + escapeAttr(p.id) + '" ' + (p.id === activePlayerId ? "selected" : "") + '>' +
+          escapeHtml(p.characterName || p.tabLabel) + '</option>'
+        ).join("");
+        document.getElementById("lobby-modal").classList.add("open");
+      };
+
+      window.closeLobbyModal = function () {
+        document.getElementById("lobby-modal").classList.remove("open");
+      };
+
+      window.applyLobbySwitch = function (event) {
+        event.preventDefault();
+        const rawCode = document.getElementById("lobby-room-input").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        if (!rawCode || rawCode.length < 2) {
+          showToast("Enter a valid room code.", "warn");
+          return;
+        }
+        const chosenRole = document.getElementById("lobby-role-select").value === "dm" ? "dm" : "player";
+        const chosenSlot = document.getElementById("lobby-slot-select").value;
+
+        currentRoom = rawCode;
+        roomData = loadRoomFromStorage(currentRoom) || createDefaultRoomData();
+        saveRoomToStorage(currentRoom, roomData);
+
+        currentRole = chosenRole;
+        activePlayerId = roomData.players.some(p => p.id === chosenSlot) ? chosenSlot : roomData.players[0].id;
+
+        if (chosenRole === "dm" && roomData.dmPasskeyNormalized && !dmUnlockedForSession) {
+          activeTabMode = "player";
+          persistSessionPointer();
+          closeLobbyModal();
+          renderAll(false);
+          openPasskeyModal("unlock_dm");
+          return;
+        }
+
+        dmUnlockedForSession = (chosenRole === "dm");
+        activeTabMode = (chosenRole === "dm") ? "dm" : "player";
+        persistSessionPointer();
+        closeLobbyModal();
+        renderAll(false);
+        showToast("Entered Room " + currentRoom + " as " + chosenRole.toUpperCase() + ".", "success");
+      };
+
+      window.copyInviteLink = function (targetRole) {
+        const hashParams = new URLSearchParams();
+        hashParams.set("room", currentRoom);
+        hashParams.set("role", targetRole === "dm" ? "dm" : "player");
+        hashParams.set("tab", targetRole === "dm" ? "dm" : "player");
+        hashParams.set("player", activePlayerId);
+
+        try {
+          const jsonStr = JSON.stringify(roomData);
+          const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+          if (encoded.length < 18000) {
+            hashParams.set("d", encoded);
+          }
+        } catch (e) {}
+
+        const baseHref = window.location.href.split("#")[0];
+        const link = baseHref + "#" + hashParams.toString();
+
+        let copied = false;
+        const tempInput = document.createElement("input");
+        tempInput.value = link;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, 999999);
+        try {
+          copied = document.execCommand("copy");
+        } catch (e) {
+          copied = false;
+        }
+        document.body.removeChild(tempInput);
+
+        if (copied) {
+          showToast(
+            targetRole === "dm"
+              ? "Copied DM Link for Room " + currentRoom + "!"
+              : "Copied Player Link for Room " + currentRoom + "!",
+            "success"
+          );
+        } else {
+          showToast("Invite link ready: " + link, "info");
+        }
+      };
+
+      // =======================================================================
+      // 8. CAMPAIGN MUTATIONS (ALL BROADCAST IMMEDIATELY WITHOUT REFRESH)
+      // =======================================================================
+      window.addPlayerTab = function () {
+        const nextNum = roomData.players.length + 1;
+        const id = "player_" + Date.now();
+        const newP = {
+          id: id,
+          tabLabel: "Player " + nextNum,
+          characterName: "Player " + nextNum,
+          race: "Clemar",
+          declaredIdeal: "",
+          awakenedBaseId: null,
+          awakenedSession1: false,
+          selectedArchetypeId: "seeker",
+          unlockedIds: [],
+          axpByArchetype: createBlankAxpMap(),
+          completedArchetypeAchs: {},
+          customAchievements: []
+        };
+        roomData.players.push(newP);
+        activeTabMode = "player";
+        activePlayerId = id;
+        saveAndBroadcast("Added " + newP.characterName);
+        renderAll(false);
+        showToast("Added " + newP.characterName + " tab.", "success");
+      };
+
+      window.removePlayerTab = function (playerId) {
+        if (roomData.players.length <= 1) {
+          showToast("At least one player tab must remain.", "warn");
+          return;
+        }
+        const idx = roomData.players.findIndex(p => p.id === playerId);
+        if (idx === -1) return;
+        const removed = roomData.players[idx];
+        roomData.players.splice(idx, 1);
+        if (activePlayerId === playerId) {
+          activePlayerId = roomData.players[0].id;
+        }
+        saveAndBroadcast("Removed " + removed.characterName);
+        renderAll(false);
+        showToast("Removed " + removed.characterName + ".", "info");
+      };
+
+      window.updatePlayerField = function (playerId, field, value) {
+        const p = roomData.players.find(item => item.id === playerId);
+        if (!p) return;
+        p[field] = value;
+        if (field === "characterName") {
+          p.tabLabel = value || "Player";
+        }
+        saveAndBroadcast(p.characterName + ": updated " + field);
+        renderAll(false);
+      };
+
+      window.awakenBaseArchetype = function (playerId, baseId) {
+        const p = roomData.players.find(item => item.id === playerId);
+        const arch = ARCH_BY_ID[baseId];
+        if (!p || !arch) return;
+        p.awakenedBaseId = baseId;
+        if (!p.unlockedIds.includes(baseId)) {
+          p.unlockedIds.push(baseId);
+        }
+        p.selectedArchetypeId = baseId;
+        if (typeof p.axpByArchetype[baseId] !== "number") {
+          p.axpByArchetype[baseId] = 0;
+        }
+        saveAndBroadcast(p.characterName + " awakened " + arch.archetype + " (Rank 1)");
+        renderAll(false);
+        showToast(p.characterName + " awakened " + arch.archetype + " at Rank 1!", "success");
+      };
+
+      window.adjustPlayerAxp = function (playerId, archId, amount, isExact) {
+        const p = roomData.players.find(item => item.id === playerId);
+        const arch = ARCH_BY_ID[archId];
+        if (!p || !arch) return;
+
+        const prevAxp = Number(p.axpByArchetype[archId] || 0);
+        const prevRank = computeRank(prevAxp).rank;
+        const nextAxp = isExact
+          ? Math.max(0, Math.floor(Number(amount) || 0))
+          : Math.max(0, prevAxp + Math.floor(Number(amount) || 0));
+
+        p.axpByArchetype[archId] = nextAxp;
+        if (nextAxp > 0 && !p.unlockedIds.includes(archId)) {
+          p.unlockedIds.push(archId);
+        }
+        const nextRank = computeRank(nextAxp).rank;
+        const summary = p.characterName + " • " + arch.archetype + ": " + nextAxp + " A-XP (R" + nextRank + ")";
+        saveAndBroadcast(summary);
+        renderAll(false);
+
+        if (nextRank > prevRank) {
+          showToast(p.characterName + "'s " + arch.archetype + " rose to Rank " + nextRank + "!", "success");
+        }
+      };
+
+      window.toggleArchetypeUnlock = function (playerId, archId) {
+        const p = roomData.players.find(item => item.id === playerId);
+        const arch = ARCH_BY_ID[archId];
+        if (!p || !arch) return;
+
+        if (p.unlockedIds.includes(archId)) {
+          p.unlockedIds = p.unlockedIds.filter(id => id !== archId);
+          if (p.awakenedBaseId === archId) p.awakenedBaseId = null;
+          saveAndBroadcast(p.characterName + ": locked " + arch.archetype);
+          renderAll(false);
+          showToast("Locked " + arch.archetype + " for " + p.characterName + ".", "info");
+          return;
+        }
+
+        const ev = evaluateArchetype(p, arch);
+        if (!ev.ready && !roomData.dmOverride) {
+          showToast(ev.reason || ("Prerequisites not met for " + arch.archetype + "."), "warn");
+          return;
+        }
+
+        p.unlockedIds.push(archId);
+        p.selectedArchetypeId = archId;
+        if (arch.tier === "Base" && !p.awakenedBaseId) {
+          p.awakenedBaseId = archId;
+        }
+        saveAndBroadcast(p.characterName + " unlocked " + arch.archetype);
+        renderAll(false);
+        showToast("Unlocked " + arch.archetype + " for " + p.characterName + "!", "success");
+      };
+
+      window.toggleArchetypeAchievement = function (playerId, archId) {
+        const p = roomData.players.find(item => item.id === playerId);
+        const arch = ARCH_BY_ID[archId];
+        if (!p || !arch) return;
+        p.completedArchetypeAchs[archId] = !p.completedArchetypeAchs[archId];
+        saveAndBroadcast(p.characterName + " • " + arch.archetype + " achievement toggled");
+        renderAll(false);
+      };
+
+      window.addCustomAchievement = function (event, playerId) {
+        event.preventDefault();
+        const p = roomData.players.find(item => item.id === playerId);
+        if (!p) return;
+        const inputEl = document.getElementById("custom-ach-title-" + playerId);
+        const linkEl = document.getElementById("custom-ach-link-" + playerId);
+        const title = (inputEl && inputEl.value ? inputEl.value : "").trim();
+        if (!title) return;
+        const linkedArchId = linkEl ? linkEl.value : "";
+
+        p.customAchievements.unshift({
+          id: "ach_" + Date.now(),
+          title: title,
+          linkedArchId: linkedArchId,
+          done: true
+        });
+        if (linkedArchId) {
+          p.completedArchetypeAchs[linkedArchId] = true;
+        }
+        inputEl.value = "";
+        saveAndBroadcast(p.characterName + " earned: " + title);
+        renderAll(false);
+        showToast("Added achievement for " + p.characterName + ".", "success");
+      };
+
+      window.toggleCustomAchievement = function (playerId, achId) {
+        const p = roomData.players.find(item => item.id === playerId);
+        if (!p) return;
+        const item = p.customAchievements.find(a => a.id === achId);
+        if (!item) return;
+        item.done = !item.done;
+        saveAndBroadcast(p.characterName + " toggled achievement: " + item.title);
+        renderAll(false);
+      };
+
+      window.deleteCustomAchievement = function (playerId, achId) {
+        const p = roomData.players.find(item => item.id === playerId);
+        if (!p) return;
+        p.customAchievements = p.customAchievements.filter(a => a.id !== achId);
+        saveAndBroadcast(p.characterName + " removed a custom achievement");
+        renderAll(false);
+      };
+
+      window.toggleGlobalFlag = function (flagName) {
+        roomData[flagName] = !roomData[flagName];
+        const label = flagName === "allPlayersAwakened"
+          ? ("All Players Awakened: " + (roomData.allPlayersAwakened ? "ON" : "OFF"))
+          : ("DM Override: " + (roomData.dmOverride ? "ON" : "OFF"));
+        saveAndBroadcast(label);
+        renderAll(false);
+        showToast(label, "info");
+      };
+
+      window.setFilterStatus = function (st) {
+        filterStatus = st;
+        renderAll(false);
+      };
+
+      window.setFilterLineage = function (lin) {
+        filterLineage = lin;
+        renderAll(false);
+      };
+
+      window.setSearchQuery = function (q) {
+        searchQuery = q;
+        renderAll(false);
+      };
+
+      window.exportCampaignJson = function () {
+        const blob = new Blob([JSON.stringify(roomData, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "euchronia-" + currentRoom + "-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported Room " + currentRoom + " JSON.", "success");
+      };
+
+      window.importCampaignJson = function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            roomData = normalizeRoomData(parsed);
+            activePlayerId = roomData.players[0].id;
+            saveAndBroadcast("Imported campaign JSON");
+            renderAll(false);
+            showToast("Imported campaign JSON and synced live.", "success");
+          } catch (err) {
+            showToast("Invalid JSON file.", "warn");
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = "";
+      };
+
+      window.openResetModal = function () {
+        document.getElementById("reset-modal").classList.add("open");
+      };
+
+      window.closeResetModal = function () {
+        document.getElementById("reset-modal").classList.remove("open");
+      };
+
+      window.confirmResetCampaign = function () {
+        const keepKey = roomData.dmPasskeyNormalized;
+        roomData = createDefaultRoomData();
+        roomData.dmPasskeyNormalized = keepKey;
+        activePlayerId = "player_1";
+        closeResetModal();
+        saveAndBroadcast("Reset campaign room data");
+        renderAll(false);
+        showToast("Room reset to starting state.", "info");
+      };
+
+      // =======================================================================
+      // 9. RENDERERS (PLAYER TABS + DM ONLY TAB + ALL 9 TRIBES & 54 ARCHETYPES)
+      // =======================================================================
+      function renderAll(isRemoteUpdate) {
+        document.getElementById("header-room-code").textContent = currentRoom;
+        const roleLabel = document.getElementById("header-role-label");
+        const roleBtn = document.getElementById("header-role-switch-btn");
+        const dmBadge = document.getElementById("dm-lock-badge");
+
+        if (activeTabMode === "dm") {
+          roleLabel.textContent = "DM Only";
+          roleLabel.style.color = "#fde68a";
+          roleBtn.textContent = "Player View";
+        } else {
+          roleLabel.textContent = "Player";
+          roleLabel.style.color = "#a7f3d0";
+          roleBtn.textContent = roomData.dmPasskeyNormalized && !dmUnlockedForSession ? "Unlock DM" : "DM Only Tab";
+        }
+
+        dmBadge.textContent = roomData.dmPasskeyNormalized ? (dmUnlockedForSession ? "OPEN" : "LOCKED") : "GM";
+
+        renderPlayerTabs();
+
+        const dmTabBtn = document.getElementById("dm-only-tab-btn");
+        dmTabBtn.classList.toggle("active", activeTabMode === "dm");
+
+        if (activeTabMode === "dm") {
+          renderDmTab();
+        } else {
+          renderPlayerTab();
+        }
+
+        if (isRemoteUpdate) {
+          document.querySelectorAll(".panel").forEach(function (el) {
+            el.classList.add("live-updated");
+            setTimeout(function () {
+              el.classList.remove("live-updated");
+            }, 900);
+          });
+        }
+      }
+
+      function renderPlayerTabs() {
+        const container = document.getElementById("player-tabs-container");
+        container.innerHTML = roomData.players.map(function (p) {
+          const isActive = (activeTabMode === "player" && p.id === activePlayerId);
+          const baseName = p.awakenedBaseId && ARCH_BY_ID[p.awakenedBaseId]
+            ? ARCH_BY_ID[p.awakenedBaseId].archetype
+            : "Unawakened";
+          const badgeColor = p.awakenedBaseId ? "#a7f3d0" : "#fde68a";
+
+          return (
+            '<button type="button" class="tab-btn ' + (isActive ? "active" : "") + '" onclick="selectPlayerTab(\'' + escapeAttr(p.id) + '\')">' +
+              '<span>' + escapeHtml(p.characterName || p.tabLabel) + '</span>' +
+              '<span class="badge" style="color: ' + badgeColor + ';">' + escapeHtml(baseName) + '</span>' +
+            '</button>'
+          );
+        }).join("");
+      }
+
+      function renderPlayerTab() {
+        const ws = document.getElementById("workspace");
+        const p = getActivePlayer();
+        const baseList = getBaseArchetypes();
+        const selArchId = ARCH_BY_ID[p.selectedArchetypeId] ? p.selectedArchetypeId : "seeker";
+        const selAxp = Number(p.axpByArchetype[selArchId] || 0);
+        const selRank = computeRank(selAxp);
+        const tribe = TRIBE_MAP[p.race] || TRIBES[0];
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = ARCHETYPES.filter(function (arch) {
+          const ev = evaluateArchetype(p, arch);
+          if (filterStatus === "Unlocked" && !ev.isUnlocked) return false;
+          if (filterStatus === "Ready" && !ev.ready) return false;
+          if (filterStatus === "Locked" && ev.status !== "locked") return false;
+          if (filterLineage !== "All" && arch.lineage !== filterLineage) return false;
+          if (q) {
+            const hay = (arch.archetype + " " + arch.lineage + " " + arch.tier + " " + arch.ideals + " " + arch.prereqText + " " + arch.achievementText).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const unlockedCount = p.unlockedIds.length;
+        const readyCount = ARCHETYPES.filter(a => evaluateArchetype(p, a).ready).length;
+        const achArchetypes = ARCHETYPES.filter(a => a.requiresAchievement || a.tier === "Base");
+
+        ws.innerHTML =
+          '<div class="section-stack">' +
+            // Character & Awakening Card
+            '<section class="panel">' +
+              '<div class="panel-head">' +
+                '<div class="row-flex" style="gap: 12px; align-items: flex-end;">' +
+                  '<div>' +
+                    '<label class="field-label" for="char-name-' + escapeAttr(p.id) + '">Character / Player Name</label>' +
+                    '<input id="char-name-' + escapeAttr(p.id) + '" type="text" class="input font-display" style="width: 190px; font-weight: 700; font-size: 15px;" value="' + escapeAttr(p.characterName) + '" onchange="updatePlayerField(\'' + escapeAttr(p.id) + '\', \'characterName\', this.value)" />' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label" for="char-race-' + escapeAttr(p.id) + '">Euchronian Tribe (9)</label>' +
+                    '<select id="char-race-' + escapeAttr(p.id) + '" class="select" style="width: 165px; color: #fde68a; font-weight: 600;" onchange="updatePlayerField(\'' + escapeAttr(p.id) + '\', \'race\', this.value)">' +
+                      TRIBES.map(t => '<option value="' + escapeAttr(t.name) + '" ' + (p.race === t.name ? "selected" : "") + '>' + escapeHtml(t.name) + '</option>').join("") +
+                    '</select>' +
+                  '</div>' +
+                  '<div class="row-flex" style="padding-bottom: 2px;">' +
+                    '<span class="pill" style="color: #a7f3d0;">Unlocked: ' + unlockedCount + '/54</span>' +
+                    '<span class="pill" style="color: #fde68a;">Ready: ' + readyCount + '</span>' +
+                  '</div>' +
+                '</div>' +
+                (roomData.players.length > 1
+                  ? '<button type="button" class="btn btn-rose-soft btn-sm" onclick="removePlayerTab(\'' + escapeAttr(p.id) + '\')">Remove Tab</button>'
+                  : '') +
+              '</div>' +
+
+              '<div class="tribe-strip">' +
+                '<div><strong style="color: #6ee7b7;">' + escapeHtml(tribe.name) + ' Buff:</strong> <span>' + escapeHtml(tribe.buff) + '</span></div>' +
+                '<div><strong style="color: #fda4af;">Weakness:</strong> <span style="color: var(--text-muted);">' + escapeHtml(tribe.weak) + '</span></div>' +
+              '</div>' +
+
+              '<div class="grid-2">' +
+                // Left: Awakening Ideal & Rank 1 Trigger
+                '<div class="card">' +
+                  '<label class="field-label" style="color: var(--gold-bright);" for="ideal-input-' + escapeAttr(p.id) + '">Declared Awakening Ideal</label>' +
+                  '<input id="ideal-input-' + escapeAttr(p.id) + '" type="text" class="input" style="margin-bottom: 10px;" placeholder="Speak your ideal—what truth will you stand for?" value="' + escapeAttr(p.declaredIdeal) + '" onchange="updatePlayerField(\'' + escapeAttr(p.id) + '\', \'declaredIdeal\', this.value)" />' +
+
+                  '<div class="row-flex" style="margin-bottom: 8px;">' +
+                    '<select id="awaken-sel-' + escapeAttr(p.id) + '" class="select" style="flex: 1;">' +
+                      baseList.map(b => '<option value="' + escapeAttr(b.id) + '" ' + (p.awakenedBaseId === b.id ? "selected" : "") + '>' + escapeHtml(b.archetype) + ' (' + escapeHtml(b.lineage) + ')</option>').join("") +
+                    '</select>' +
+                    '<button type="button" class="btn btn-gold btn-sm" onclick="awakenBaseArchetype(\'' + escapeAttr(p.id) + '\', document.getElementById(\'awaken-sel-' + escapeAttr(p.id) + '\').value)">Awaken Rank 1</button>' +
+                  '</div>' +
+
+                  (p.id === "player_1"
+                    ? '<label class="row-flex" style="font-size: 11px; color: var(--text-muted); cursor: pointer;">' +
+                        '<input type="checkbox" ' + (p.awakenedSession1 ? "checked" : "") + ' onchange="updatePlayerField(\'' + escapeAttr(p.id) + '\', \'awakenedSession1\', this.checked)" />' +
+                        '<span>Session 1 Cliffhanger Awakening (Day 1 Finale)</span>' +
+                      '</label>'
+                    : '<div style="font-size: 11px; color: var(--text-muted);">Awakened Base: <strong style="color: #6ee7b7;">' + (p.awakenedBaseId && ARCH_BY_ID[p.awakenedBaseId] ? escapeHtml(ARCH_BY_ID[p.awakenedBaseId].archetype) : "None yet") + '</strong></div>') +
+                '</div>' +
+
+                // Right: A-XP & Rank 1-8 Progress
+                '<div class="card">' +
+                  '<div class="row-flex" style="justify-content: space-between; margin-bottom: 6px;">' +
+                    '<label class="field-label" style="color: var(--gold-bright); margin: 0;">Archetype A-XP &amp; Rank (1–8)</label>' +
+                    '<span class="font-mono" style="font-size: 11px; font-weight: 700; color: #6ee7b7;">Rank ' + selRank.rank + '/8 • ' + selRank.axp + (selRank.nextAxp !== null ? (" / " + selRank.nextAxp) : " (MAX)") + ' A-XP</span>' +
+                  '</div>' +
+
+                  '<select class="select" style="margin-bottom: 8px;" onchange="updatePlayerField(\'' + escapeAttr(p.id) + '\', \'selectedArchetypeId\', this.value)">' +
+                    ARCHETYPES.map(function (a) {
+                      const info = computeRank(p.axpByArchetype[a.id] || 0);
+                      return '<option value="' + escapeAttr(a.id) + '" ' + (selArchId === a.id ? "selected" : "") + '>' + escapeHtml(a.archetype) + ' (' + escapeHtml(a.lineage) + ') — R' + info.rank + ' (' + info.axp + ' A-XP)</option>';
+                    }).join("") +
+                  '</select>' +
+
+                  '<div class="progress-track" style="margin-bottom: 10px;">' +
+                    '<div class="progress-fill ' + (selRank.rank === 8 ? "done" : "") + '" style="width: ' + selRank.pct + '%;"></div>' +
+                  '</div>' +
+
+                  '<div class="row-flex">' +
+                    '<button type="button" class="btn btn-sm font-mono" onclick="adjustPlayerAxp(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(selArchId) + '\', -25)">-25</button>' +
+                    '<button type="button" class="btn btn-sm font-mono" onclick="adjustPlayerAxp(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(selArchId) + '\', 25)">+25</button>' +
+                    '<button type="button" class="btn btn-sm font-mono" onclick="adjustPlayerAxp(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(selArchId) + '\', 50)">+50</button>' +
+                    '<button type="button" class="btn btn-sm font-mono" onclick="adjustPlayerAxp(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(selArchId) + '\', 100)">+100</button>' +
+                    '<div class="row-flex" style="margin-left: auto; gap: 4px;">' +
+                      '<input id="exact-axp-' + escapeAttr(p.id) + '" type="number" min="0" class="input font-mono" style="width: 82px; padding: 5px 8px; font-size: 11px;" value="' + selAxp + '" />' +
+                      '<button type="button" class="btn btn-gold-soft btn-sm" onclick="adjustPlayerAxp(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(selArchId) + '\', document.getElementById(\'exact-axp-' + escapeAttr(p.id) + '\').value, true)">Set</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+
+            // All 54 Archetypes & Unlock Prerequisites
+            '<section class="panel">' +
+              '<div class="panel-head">' +
+                '<div>' +
+                  '<h2 class="panel-title">Archetypes &amp; Unlock Progress (' + filtered.length + ' / 54)</h2>' +
+                  '<p class="panel-sub">Rank Thresholds: R1=0 • R2=100 • R3=250 • R4=450 • R5=700 • R6=1,000 • R7=1,400 • R8=1,900 A-XP</p>' +
+                '</div>' +
+                '<div class="row-flex">' +
+                  ["All", "Unlocked", "Ready", "Locked"].map(function (st) {
+                    const active = filterStatus === st;
+                    return '<button type="button" class="btn btn-sm ' + (active ? "btn-gold-soft" : "") + '" onclick="setFilterStatus(\'' + st + '\')">' + (st === "Ready" ? "Ready to Unlock" : st) + '</button>';
+                  }).join("") +
+                  '<select class="select" style="width: auto;" onchange="setFilterLineage(this.value)">' +
+                    '<option value="All" ' + (filterLineage === "All" ? "selected" : "") + '>All Lineages (15)</option>' +
+                    LINEAGES.map(lin => '<option value="' + escapeAttr(lin) + '" ' + (filterLineage === lin ? "selected" : "") + '>' + escapeHtml(lin) + '</option>').join("") +
+                  '</select>' +
+                  '<input type="text" class="input" style="width: 175px;" placeholder="Search Archetype or ideal..." value="' + escapeAttr(searchQuery) + '" oninput="setSearchQuery(this.value)" />' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="grid-3">' +
+                filtered.map(arch => renderArchetypeCard(p, arch)).join("") +
+              '</div>' +
+            '</section>' +
+
+            // Achievements & Custom Logger
+            '<section class="panel">' +
+              '<div class="panel-head">' +
+                '<div>' +
+                  '<h2 class="panel-title">Achievements &amp; Custom Logger — ' + escapeHtml(p.characterName) + '</h2>' +
+                  '<p class="panel-sub">Track Archetype unlock achievements and log custom session milestones.</p>' +
+                '</div>' +
+                '<form class="row-flex" onsubmit="addCustomAchievement(event, \'' + escapeAttr(p.id) + '\')">' +
+                  '<input id="custom-ach-title-' + escapeAttr(p.id) + '" type="text" class="input" style="width: 210px;" placeholder="New achievement title..." />' +
+                  '<select id="custom-ach-link-' + escapeAttr(p.id) + '" class="select" style="width: auto;">' +
+                    '<option value="">No Archetype link</option>' +
+                    achArchetypes.map(a => '<option value="' + escapeAttr(a.id) + '">Unlocks: ' + escapeHtml(a.archetype) + '</option>').join("") +
+                  '</select>' +
+                  '<button type="submit" class="btn btn-gold btn-sm">+ Log</button>' +
+                '</form>' +
+              '</div>' +
+
+              (p.customAchievements.length > 0
+                ? '<div style="margin-bottom: 16px;">' +
+                    '<div class="field-label" style="color: var(--gold-bright); margin-bottom: 8px;">Custom Session Achievements</div>' +
+                    '<div class="grid-2">' +
+                      p.customAchievements.map(function (ca) {
+                        const linked = ca.linkedArchId && ARCH_BY_ID[ca.linkedArchId] ? ARCH_BY_ID[ca.linkedArchId].archetype : "";
+                        return (
+                          '<div class="card ' + (ca.done ? "unlocked" : "") + '" style="padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
+                            '<label class="row-flex" style="font-size: 12px; cursor: pointer; flex: 1;">' +
+                              '<input type="checkbox" ' + (ca.done ? "checked" : "") + ' onchange="toggleCustomAchievement(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(ca.id) + '\')" />' +
+                              '<span style="' + (ca.done ? "text-decoration: line-through; color: #a7f3d0;" : "") + '">' + escapeHtml(ca.title) + '</span>' +
+                              (linked ? '<span class="badge" style="color: #fde68a;">' + escapeHtml(linked) + '</span>' : '') +
+                            '</label>' +
+                            '<button type="button" class="btn btn-sm" style="padding: 2px 7px;" onclick="deleteCustomAchievement(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(ca.id) + '\')">✕</button>' +
+                          '</div>'
+                        );
+                      }).join("") +
+                    '</div>' +
+                  '</div>'
+                : '') +
+
+              '<div class="field-label" style="color: var(--gold-bright); margin-bottom: 8px;">Archetype Unlock Achievements</div>' +
+              '<div class="grid-2 scroll-box">' +
+                achArchetypes.map(function (a) {
+                  const done = Boolean(p.completedArchetypeAchs[a.id]);
+                  return (
+                    '<label class="card ' + (done ? "unlocked" : "") + '" style="padding: 10px 12px; display: flex; align-items: flex-start; gap: 9px; cursor: pointer;">' +
+                      '<input type="checkbox" style="margin-top: 3px;" ' + (done ? "checked" : "") + ' onchange="toggleArchetypeAchievement(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(a.id) + '\')" />' +
+                      '<div style="font-size: 12px;">' +
+                        '<div style="font-weight: 700;">' + escapeHtml(a.archetype) + ' <span style="font-weight: 400; font-size: 11px; color: var(--text-muted);">(' + escapeHtml(a.lineage) + ' • ' + escapeHtml(a.tier) + ')</span></div>' +
+                        '<div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">' + escapeHtml(a.achievementText) + '</div>' +
+                      '</div>' +
+                    '</label>'
+                  );
+                }).join("") +
+              '</div>' +
+            '</section>' +
+          '</div>';
+      }
+
+      function renderArchetypeCard(player, arch) {
+        const ev = evaluateArchetype(player, arch);
+        const own = computeRank(player.axpByArchetype[arch.id] || 0);
+
+        let cardClass = "card";
+        let statusBadge = '<span class="badge" style="color: var(--text-muted);">Locked</span>';
+
+        if (ev.isUnlocked) {
+          cardClass = "card unlocked";
+          statusBadge = '<span class="badge" style="color: #a7f3d0; border-color: rgba(16,185,129,0.5);">Unlocked • R' + own.rank + ' (' + own.axp + ')</span>';
+        } else if (ev.ready) {
+          cardClass = "card ready";
+          statusBadge = '<span class="badge" style="color: #fde68a; border-color: var(--gold);">Ready</span>';
+        }
+
+        const prereqHtml = ev.rankChecks.map(function (rc) {
+          return (
+            '<div style="margin-top: 7px;">' +
+              '<div class="row-flex" style="justify-content: space-between; font-size: 11px; margin-bottom: 3px;">' +
+                '<span style="' + (rc.met ? "color: #6ee7b7; font-weight: 600;" : "color: var(--text-parchment);") + '">' +
+                  (rc.met ? "✓ " : "• ") + escapeHtml(rc.archName) + ' Rank ' + rc.minRank + ' (' + rc.requiredAxp.toLocaleString() + ' A-XP)' +
+                '</span>' +
+                '<span class="font-mono" style="font-size: 10px; color: var(--text-muted);">R' + rc.currentRank + ' / ' + rc.currentAxp + '</span>' +
+              '</div>' +
+              '<div class="progress-track sm">' +
+                '<div class="progress-fill ' + (rc.met ? "done" : "") + '" style="width: ' + rc.pct + '%;"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        let actionBtnClass = "btn btn-sm";
+        let actionBtnLabel = "Unlock";
+        if (ev.isUnlocked) {
+          actionBtnClass = "btn btn-emerald-soft btn-sm";
+          actionBtnLabel = "Unlocked";
+        } else if (ev.ready) {
+          actionBtnClass = "btn btn-gold btn-sm";
+          actionBtnLabel = "Unlock";
+        } else if (roomData.dmOverride) {
+          actionBtnClass = "btn btn-gold-soft btn-sm";
+          actionBtnLabel = "DM Override";
+        }
+
+        return (
+          '<article class="' + cardClass + '" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">' +
+            '<div>' +
+              '<div class="row-flex" style="justify-content: space-between; align-items: flex-start;">' +
+                '<div>' +
+                  '<h3 class="font-display" style="margin: 0; font-size: 15px; font-weight: 700;">' + escapeHtml(arch.archetype) + '</h3>' +
+                  '<div style="font-size: 11px; color: #fde68a;">' + escapeHtml(arch.lineage) + ' • <span style="color: var(--text-muted);">' + escapeHtml(arch.tier) + '</span></div>' +
+                '</div>' +
+                statusBadge +
+              '</div>' +
+
+              '<div style="font-size: 11px; font-style: italic; color: var(--text-muted); margin-top: 7px;">"' + escapeHtml(arch.ideals) + '"</div>' +
+              '<div style="font-size: 11px; margin-top: 6px;"><span style="color: var(--text-muted);">Prereq:</span> ' + escapeHtml(arch.prereqText) + '</div>' +
+              prereqHtml +
+              '<div style="font-size: 11px; color: var(--text-muted); margin-top: 7px;"><strong style="color: #fde68a;">Achievement:</strong> ' + escapeHtml(arch.achievementText) + '</div>' +
+
+              (ev.reason && !ev.isUnlocked && !roomData.dmOverride
+                ? '<div style="margin-top: 7px; padding: 5px 8px; border-radius: 8px; background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.35); font-size: 10px; color: #fde68a;">' + escapeHtml(ev.reason) + '</div>'
+                : '') +
+            '</div>' +
+
+            '<div class="row-flex" style="justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border-subtle);">' +
+              '<button type="button" class="btn btn-sm font-mono" onclick="adjustPlayerAxp(\'' + escapeAttr(player.id) + '\', \'' + escapeAttr(arch.id) + '\', 50)">+50 A-XP</button>' +
+              '<button type="button" class="' + actionBtnClass + '" onclick="toggleArchetypeUnlock(\'' + escapeAttr(player.id) + '\', \'' + escapeAttr(arch.id) + '\')">' + actionBtnLabel + '</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      function renderDmTab() {
+        const ws = document.getElementById("workspace");
+
+        ws.innerHTML =
+          '<div class="section-stack">' +
+            // DM Gates, Passkey & Data Controls
+            '<section class="panel">' +
+              '<div class="panel-head">' +
+                '<div>' +
+                  '<h2 class="panel-title">DM Control Gates, Passkey &amp; Campaign Backup</h2>' +
+                  '<p class="panel-sub">Room <span class="font-mono" style="color: var(--gold-bright);">' + escapeHtml(currentRoom) + '</span> • All edits broadcast immediately to open Player tabs without refresh.</p>' +
+                '</div>' +
+                '<div class="row-flex">' +
+                  '<button type="button" class="btn btn-sm ' + (roomData.allPlayersAwakened ? "btn-emerald-soft" : "btn-gold-soft") + '" onclick="toggleGlobalFlag(\'allPlayersAwakened\')">' +
+                    '<span class="dot ' + (roomData.allPlayersAwakened ? "" : "amber") + '"></span>' +
+                    'All Awakened: ' + (roomData.allPlayersAwakened ? "ON" : "OFF") +
+                  '</button>' +
+                  '<button type="button" class="btn btn-sm ' + (roomData.dmOverride ? "btn-gold-soft" : "") + '" onclick="toggleGlobalFlag(\'dmOverride\')">' +
+                    'DM Override: ' + (roomData.dmOverride ? "ON" : "OFF") +
+                  '</button>' +
+                  '<button type="button" class="btn btn-gold-soft btn-sm" onclick="openPasskeyModal(\'manage\')">' +
+                    (roomData.dmPasskeyNormalized ? "Passkey: Set" : "Set Passkey") +
+                  '</button>' +
+                  '<button type="button" class="btn btn-sm" onclick="exportCampaignJson()">Export JSON</button>' +
+                  '<label class="btn btn-sm" style="cursor: pointer;">' +
+                    'Import JSON' +
+                    '<input type="file" accept=".json,application/json" style="display: none;" onchange="importCampaignJson(event)" />' +
+                  '</label>' +
+                  '<button type="button" class="btn btn-rose-soft btn-sm" onclick="openResetModal()">Reset</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="grid-2">' +
+                '<div class="card">' +
+                  '<h3 class="font-display" style="margin: 0 0 8px; font-size: 14px; color: var(--gold-bright);">Day 1 Session Flow (Ending on 1st Awakening)</h3>' +
+                  '<ol style="margin: 0; padding-left: 18px; font-size: 12px; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px;">' +
+                    '<li><strong style="color: var(--text-parchment);">Grounded 5e Opening:</strong> Play characters with standard 5e sheets before Archetypes manifest.</li>' +
+                    '<li><strong style="color: var(--text-parchment);">Intro Skirmish:</strong> Light Lv 1–2 foes to establish combat flow and positioning.</li>' +
+                    '<li><strong style="color: var(--text-parchment);">Homo Goreleo (Lv ~3 Boss):</strong> Centerpiece trial; use Fire Dragon Mauna (Lv ~5) as a dramatic threat/escape beat.</li>' +
+                    '<li><strong style="color: var(--text-parchment);">1st Awakening Cliffhanger:</strong> Run the awakening script below, awaken the Rank 1 Base Archetype matching their declared ideal, and end Session 1.</li>' +
+                  '</ol>' +
+                '</div>' +
+
+                '<div class="card">' +
+                  '<h3 class="font-display" style="margin: 0 0 8px; font-size: 14px; color: var(--gold-bright);">No-Followers A-XP, MP &amp; Rank Rules</h3>' +
+                  '<ul style="margin: 0; padding-left: 18px; font-size: 12px; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px;">' +
+                    '<li><strong style="color: var(--text-parchment);">MP Formula:</strong> <span class="font-mono" style="color: #6ee7b7;">(Char Level × 4) + Mental Mod</span> • Full on Long Rest, 25% on Short Rest.</li>' +
+                    '<li><strong style="color: var(--text-parchment);">A-XP Pacing:</strong> 50–100 A-XP per combat/encounter, 50–150 per milestone; cap post-awakening Base Archetype unlocks to 1–2 per session/arc.</li>' +
+                    '<li><strong style="color: var(--text-parchment);">Rank 1–8 Curve:</strong> R1=0 • R2=100 • R3=250 • R4=450 • R5=700 • R6=1,000 • R7=1,400 • R8=1,900 A-XP.</li>' +
+                  '</ul>' +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+
+            // Day 1 Awakening Script
+            '<section class="panel">' +
+              '<div class="panel-head">' +
+                '<div>' +
+                  '<h2 class="panel-title">Day 1 Awakening Script (1st Awakening)</h2>' +
+                  '<p class="panel-sub">Game-accurate cadence with ideal-driven Archetype awakening.</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid-3">' +
+                '<div class="card">' +
+                  '<div class="field-label" style="color: var(--gold-bright);">Phase 1 — Sanctuary &amp; Voice</div>' +
+                  '<p style="margin: 0; font-size: 12px; font-style: italic; color: var(--text-parchment);">"The clash of the battlefield cuts out. Space fractures like glass, pulling you into weightless, quiet shadow. Beneath towering roots and pale stone, a heartbeat echoes—THUMP-THUMP. An ancient voice speaks: \'O\' lonesome star—or O\' anguished traveler—what fantasy do you hold fast to? Speak your ideal—what truth will you stand for?\'"</p>' +
+                '</div>' +
+                '<div class="card">' +
+                  '<div class="field-label" style="color: var(--gold-bright);">Phase 2 — Player\'s Speech</div>' +
+                  '<p style="margin: 0; font-size: 12px; color: var(--text-muted);">Pause and ask: <strong style="color: var(--text-parchment);">"Speak your ideal—what do you say?"</strong> Listen to what they declare and awaken the Rank 1 Base Archetype that answers their ideal.</p>' +
+                '</div>' +
+                '<div class="card">' +
+                  '<div class="field-label" style="color: var(--gold-bright);">Phase 3 — Heart Rip &amp; Cliffhanger</div>' +
+                  '<p style="margin: 0 0 6px; font-size: 12px; font-style: italic; color: var(--text-parchment);">"Light flashes across the ruins and snaps you back into the fight. Reaching into your chest, you pull out your glowing heart and crush it—shattering into light as your Archetype avatar takes shape."</p>' +
+                  '<p style="margin: 0; font-size: 11px; color: var(--text-muted);">Cue them to shout their Archetype name and end Session 1.</p>' +
+                '</div>' +
+              '</div>' +
+            '</section>' +
+
+            // All 9 Euchronian Tribes Reference
+            '<section class="panel">' +
+              '<div class="panel-head">' +
+                '<div>' +
+                  '<h2 class="panel-title">All 9 Euchronian Tribes — Lore, Buffs &amp; Weaknesses</h2>' +
+                  '<p class="panel-sub">Quick DM &amp; party reference across all nine tribes.</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid-3">' +
+                TRIBES.map(function (t) {
+                  return (
+                    '<div class="card">' +
+                      '<h3 class="font-display" style="margin: 0 0 4px; font-size: 15px; color: var(--gold-bright);">' + escapeHtml(t.name) + '</h3>' +
+                      '<p style="margin: 0 0 8px; font-size: 11px; color: var(--text-muted);">' + escapeHtml(t.lore) + '</p>' +
+                      '<div style="font-size: 11px; margin-bottom: 4px;"><strong style="color: #6ee7b7;">Buff:</strong> ' + escapeHtml(t.buff) + '</div>' +
+                      '<div style="font-size: 11px;"><strong style="color: #fda4af;">Weakness:</strong> <span style="color: var(--text-muted);">' + escapeHtml(t.weak) + '</span></div>' +
+                    '</div>'
+                  );
+                }).join("") +
+              '</div>' +
+            '</section>' +
+          '</div>';
+      }
+
+      // =======================================================================
+      // 10. TOASTS & ESCAPE HELPERS
+      // =======================================================================
+      function showToast(message, variant) {
+        const stack = document.getElementById("toast-stack");
+        const el = document.createElement("div");
+        el.className = "toast " + (variant || "info");
+        el.textContent = message;
+        stack.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.25s ease";
+          setTimeout(function () {
+            el.remove();
+          }, 260);
+        }, 3000);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      // =======================================================================
+      // 11. IMMEDIATE INITIALIZATION (RESTORES SESSION ON REFRESH WITHOUT LOGIN)
+      // =======================================================================
+      persistSessionPointer();
+      saveRoomToStorage(currentRoom, roomData);
+      renderAll(false);
+          // ===== LOGIN + FIREBASE LIVE SYNC =====
+      const SEAT = "euchronia_seat";
+      const synced = {}, order = {};
+      let auth, root, seat = null, isDm = false, loaded = false, listening = false, waiting = false, got = false;
+      try { seat = localStorage.getItem(SEAT); } catch (e) {}
+      const $ = id => document.getElementById(id);
+      const status = t => { $("live-sync-text").textContent = t; };
+      pulseLiveIndicator = function () {};
+      saveRoomToStorage = function () {};
+      if (broadcastChannel) broadcastChannel.close();
+
+      const style = document.createElement("style");
+      style.textContent = '[onclick^="openPasskeyModal"],[onclick^="openLobbyModal"],[onclick^="copyInviteLink"]{display:none!important}body:not(.gm) #dm-only-tab-btn{display:none!important}';
+      document.head.appendChild(style);
+      $("header-room-code").closest(".pill").style.display = "none";
+      document.querySelector(".brand-sub").textContent = "Metaphor: ReFantazio D&D 5e • Shared live campaign";
+
+      const gate = document.createElement("div");
+      gate.className = "modal-backdrop open";
+      gate.style.cssText = "z-index:55;background:#0d1118";
+      gate.innerHTML = '<form class="modal-box"><h2 class="panel-title">Join Session</h2><p class="panel-sub" id="join-msg">Connecting…</p><br>' +
+        '<label class="field-label" for="join-seat">Join as</label><select class="select" id="join-seat"></select><br><br>' +
+        '<div id="join-pw-wrap" class="hidden"><label class="field-label" for="join-pw">Gamemaster password</label><input class="input" type="password" id="join-pw" autocomplete="current-password"><br><br></div>' +
+        '<button class="btn btn-gold" id="join-btn" style="width:100%">Join Game Session</button></form>';
+      document.body.appendChild(gate);
+      const say = t => { $("join-msg").textContent = t; };
+      const showPw = () => $("join-pw-wrap").classList.toggle("hidden", $("join-seat").value !== "dm");
+      $("join-seat").onchange = showPw;
+
+      function fillSeats() {
+        const sel = $("join-seat"), keep = sel.value;
+        sel.innerHTML = (loaded ? roomData.players.map(p => '<option value="' + escapeAttr(p.id) + '">' + escapeHtml(p.characterName) + '</option>').join("") : "") + '<option value="dm">Gamemaster</option>';
+        if (Array.from(sel.options).some(o => o.value === keep)) sel.value = keep;
+        showPw();
+        say(loaded ? "Choose your seat." : "No campaign yet. The Gamemaster must join first.");
+      }
+
+      function enter() {
+        isDm = seat === "dm";
+        document.body.classList.toggle("gm", isDm);
+        activeTabMode = isDm ? "dm" : "player";
+        currentRole = activeTabMode; dmUnlockedForSession = isDm;
+        if (!isDm) activePlayerId = seat;
+        gate.classList.remove("open");
+        redraw();
+      }
+
+      const typing = () => { const a = document.activeElement; return a && a.closest("#workspace") && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox"; };
+      function redraw() {
+        if (typing()) { waiting = true; return; }
+        waiting = false; renderAll(false);
+        $("header-role-switch-btn").textContent = "Log out";
+        $("header-role-label").textContent = isDm ? "Gamemaster" : "Player";
+      }
+      document.addEventListener("focusout", () => setTimeout(() => { if (waiting) redraw(); }, 150));
+      const baseSelect = window.selectPlayerTab;
+      window.selectPlayerTab = id => { baseSelect(id); redraw(); };
+      window.handleDmTabClick = () => { if (!isDm) return; activeTabMode = "dm"; redraw(); };
+      window.handleRoleButtonClick = () => {
+        try { localStorage.removeItem(SEAT); } catch (e) {}
+        auth.signOut().then(() => location.reload());
+      };
+
+      const failed = () => { status("NOT saved"); showToast("Change not saved. Check your connection and database rules.", "warn"); };
+      // One atomic update, worked out fully before anything is written
+      saveAndBroadcast = function (summary) {
+        if (!loaded) return failed();
+        const changes = {};
+        roomData.players.forEach(p => {
+          if (order[p.id] === undefined) order[p.id] = Date.now();
+          const body = JSON.stringify(Object.assign({}, p, { order: order[p.id] }));
+          if (synced[p.id] !== body) changes[p.id] = JSON.parse(body);
+        });
+        Object.keys(synced).forEach(id => { if (!roomData.players.some(p => p.id === id)) changes[id] = null; });
+        const meta = { allPlayersAwakened: roomData.allPlayersAwakened, dmOverride: roomData.dmOverride, announcement: note };
+        if (Object.keys(changes).length) root.child("players").update(changes).catch(failed);
+        if (isDm) root.child("meta").set(meta).catch(failed);
+        if (summary) root.child("log").push({ t: Date.now(), m: String(summary).slice(0, 160) }).catch(failed);
+      };
+
+      // ===== PARTY BOARD =====
+      let note = "", log = [];
+      const tab = document.createElement("button");
+      tab.type = "button"; tab.className = "tab-btn"; tab.textContent = "⚔ Party Board";
+      document.querySelector(".tabbar-inner").prepend(tab);
+      tab.onclick = () => { activeTabMode = "party"; redraw(); };
+      const banner = document.createElement("div");
+      banner.className = "container hidden";
+      $("workspace").before(banner);
+
+      function partyCard(p) {
+        const top = ARCHETYPES.filter(a => p.unlockedIds.includes(a.id))
+          .sort((x, y) => (p.axpByArchetype[y.id] || 0) - (p.axpByArchetype[x.id] || 0)).slice(0, 4);
+        const ready = ARCHETYPES.filter(a => evaluateArchetype(p, a).status === "ready").map(a => a.archetype);
+        const achs = Object.values(p.completedArchetypeAchs).filter(Boolean).length + p.customAchievements.filter(c => c.completed || c.done).length;
+        const current = ARCH_BY_ID[p.selectedArchetypeId];
+        return '<div class="card"><h3 class="panel-title">' + escapeHtml(p.characterName) + '</h3><p class="panel-sub">' + escapeHtml(p.race) +
+          ' • ' + p.unlockedIds.length + '/' + ARCHETYPES.length + ' unlocked • ' + achs + ' achievements<br>Active: ' + escapeHtml(current.archetype) + '</p>' +
+          top.map(a => { const r = computeRank(p.axpByArchetype[a.id]); return '<div style="margin-top:9px;font-size:12px">' + escapeHtml(a.archetype) + ' • Rank ' + r.rank + ' (' + r.axp + ' A-XP)<div class="progress-track sm"><div class="progress-fill" style="width:' + r.pct + '%"></div></div></div>'; }).join("") +
+          (ready.length ? '<p class="panel-sub" style="color:var(--gold-bright)">Ready to unlock: ' + escapeHtml(ready.join(", ")) + '</p>' : '') + '</div>';
+      }
+
+      function renderParty() {
+        const gmTools = !isDm ? "" : '<section class="panel"><h2 class="panel-title">Gamemaster Tools</h2><br><div class="row-flex">' +
+          '<input class="input" id="pt-axp" type="number" min="1" value="50" style="width:100px"><button class="btn btn-gold" onclick="awardParty()">Award A-XP to every active Archetype</button></div><br><div class="row-flex">' +
+          '<input class="input" id="pt-note" maxlength="200" placeholder="Announcement for the table (leave empty to clear)" style="flex:1" value="' + escapeAttr(note) + '"><button class="btn btn-gold-soft" onclick="announce()">Post</button></div></section>';
+        $("workspace").innerHTML = '<div class="section-stack">' + gmTools + '<div class="grid-3">' + roomData.players.map(partyCard).join("") + '</div>' +
+          '<section class="panel"><h2 class="panel-title">Session Log</h2><div class="scroll-box" style="font-size:12px;color:var(--text-muted)">' +
+          (log.map(l => '<div>' + new Date(l.t).toLocaleString() + ' • ' + escapeHtml(l.m) + '</div>').join("") || "Nothing yet.") + '</div></section></div>';
+      }
+
+      const baseRender = renderAll;
+      renderAll = function (remote) {
+        baseRender(remote);
+        tab.classList.toggle("active", activeTabMode === "party");
+        banner.classList.toggle("hidden", !note);
+        banner.innerHTML = note ? '<div class="tribe-strip" style="margin-top:14px;font-size:14px;border-color:var(--gold)">📣 ' + escapeHtml(note) + '</div>' : "";
+        if (activeTabMode === "party") renderParty();
+      };
+
+      window.awardParty = () => {
+        const n = Math.floor(Number($("pt-axp").value));
+        if (!isDm || !(n > 0)) return;
+        roomData.players.forEach(p => {
+          const id = p.selectedArchetypeId;
+          p.axpByArchetype[id] = (Number(p.axpByArchetype[id]) || 0) + n;
+        });
+        saveAndBroadcast("GM awarded " + n + " A-XP to the party");
+        redraw(); showToast("Awarded " + n + " A-XP to everyone.", "success");
+      };
+      window.announce = () => {
+        if (!isDm) return;
+        note = $("pt-note").value.trim();
+        saveAndBroadcast(note ? "GM announcement: " + note : "GM cleared the announcement");
+        $("pt-note").blur(); redraw();
+      };
+
+      function seed() {
+        roomData = createDefaultRoomData(); loaded = true;
+        Object.keys(synced).forEach(k => delete synced[k]);
+        roomData.players.forEach((p, i) => { order[p.id] = i + 1; });
+        saveAndBroadcast();
+      }
+
+      function listen() {
+        if (listening) return;
+        listening = true;
+        root.child("meta").on("value", s => {
+          const f = s.val() || {};
+          roomData.allPlayersAwakened = !!f.allPlayersAwakened;
+          roomData.dmOverride = !!f.dmOverride;
+          note = f.announcement || "";
+          if (seat) redraw();
+        });
+        root.child("log").limitToLast(30).on("value", s => {
+          log = Object.values(s.val() || {}).reverse();
+          if (seat && activeTabMode === "party") redraw();
+        });
+        root.child("players").on("value", s => {
+          got = true;
+          const list = Object.values(s.val() || {}).sort((a, b) => a.order - b.order);
+          loaded = list.length > 0;
+          Object.keys(synced).forEach(k => delete synced[k]);
+          list.forEach(p => { order[p.id] = p.order; });
+          if (loaded) {
+            roomData = normalizeRoomData(Object.assign({}, roomData, { players: list }));
+            roomData.players.forEach(p => { synced[p.id] = JSON.stringify(Object.assign({}, p, { order: order[p.id] })); });
+          }
+          if (!loaded && seat === "dm") return seed();
+          fillSeats();
+          if (!seat) return;
+          if (seat !== "dm" && !roomData.players.some(p => p.id === seat)) { seat = null; gate.classList.add("open"); return; }
+          if (gate.classList.contains("open")) enter(); else redraw();
+        }, () => say("Database refused access. Check the rules."));
+      }
+
+      gate.querySelector("form").onsubmit = e => {
+        e.preventDefault();
+        const pick = $("join-seat").value;
+        if (!pick || !auth) return;
+        if (!got) return say("Still connecting. Try again in a moment.");
+        const join = () => {
+          seat = pick;
+          try { localStorage.setItem(SEAT, seat); } catch (err) {}
+          if (seat === "dm" && !loaded) seed();
+          enter();
+        };
+        if (pick !== "dm") return join();
+        auth.signInWithEmailAndPassword(window.GM_EMAIL, $("join-pw").value).then(join, () => say("Wrong password, or the GM account is not set up."));
+      };
+
+      if (!window.firebase || window.FIREBASE_CONFIG.apiKey.startsWith("PASTE")) {
+        say("Setup needed: paste your Firebase settings into config.js, then redeploy.");
+        return;
+      }
+      firebase.initializeApp(window.FIREBASE_CONFIG);
+      auth = firebase.auth(); root = firebase.database().ref("campaign");
+      firebase.database().ref(".info/connected").on("value", s => status(s.val() ? "Online" : "Offline"));
+      auth.onAuthStateChanged(user => {
+        if (!user) return auth.signInAnonymously().catch(() => say("Enable Anonymous sign-in in Firebase."));
+        if (seat === "dm" && user.email !== window.GM_EMAIL) seat = null;
+        listen();
+      });
+
+      // ===== PARTY OVERVIEW + GM PASSWORD =====
+      const baseDm = renderDmTab;
+      renderDmTab = function () {
+        baseDm();
+        document.querySelector("#workspace .section-stack").insertAdjacentHTML("afterbegin", '<div><button type="button" class="btn btn-sm" onclick="openGmPassword()">Change GM password</button></div>');
+      };
+      window.openGmPassword = () => {
+        const m = document.createElement("div");
+        m.className = "modal-backdrop open";
+        m.innerHTML = '<form class="modal-box"><h2 class="panel-title">Change GM password</h2><br><input class="input" type="password" placeholder="Current password" required><br><br><input class="input" type="password" placeholder="New password (6+ characters)" minlength="6" required><br><br><div class="row-flex"><button class="btn btn-gold">Save</button><button type="button" class="btn">Cancel</button></div></form>';
+        document.body.appendChild(m);
+        m.querySelector('[type="button"]').onclick = () => m.remove();
+        m.querySelector("form").onsubmit = e => {
+          e.preventDefault();
+          const [oldPw, newPw] = Array.from(m.querySelectorAll("input"), i => i.value);
+          const u = auth.currentUser;
+          u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, oldPw))
+            .then(() => u.updatePassword(newPw))
+            .then(() => { m.remove(); showToast("Password changed.", "success"); },
+                  () => showToast("Could not change it. Check the current password.", "warn"));
+        };
+      };
+})();
+  </script>
+</body>
+</html>
