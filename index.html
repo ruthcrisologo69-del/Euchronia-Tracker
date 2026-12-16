@@ -910,10 +910,6 @@
       const ARCH_BY_ID = Object.fromEntries(ARCHETYPES.map(a => [a.id, a]));
       const LINEAGES = Array.from(new Set(ARCHETYPES.map(a => a.lineage)));
 
-      function getBaseArchetypes() {
-        return ARCHETYPES.filter(a => a.tier === "Base");
-      }
-
       function createBlankAxpMap() {
         const map = {};
         for (const a of ARCHETYPES) map[a.id] = 0;
@@ -1032,7 +1028,7 @@
             unlockedIds: Array.isArray(p.unlockedIds) ? p.unlockedIds.filter(id => ARCH_BY_ID[id]) : [],
             axpByArchetype: Object.assign(createBlankAxpMap(), p.axpByArchetype || {}),
             completedArchetypeAchs: p.completedArchetypeAchs && typeof p.completedArchetypeAchs === "object" ? p.completedArchetypeAchs : {},
-            revealedRequirementIds: Array.isArray(p.revealedRequirementIds) ? p.revealedRequirementIds.filter(id => ARCH_BY_ID[id] && ARCH_BY_ID[id].tier !== "Royal") : [],
+            revealedRequirementIds: Array.isArray(p.revealedRequirementIds) ? p.revealedRequirementIds.filter(id => ARCH_BY_ID[id]) : [],
             customAchievements: Array.isArray(p.customAchievements) ? p.customAchievements : []
           }));
         }
@@ -1360,8 +1356,17 @@
 
       function canShowRequirements(player, arch, evaluation) {
         if (evaluation.isUnlocked) return true;
+        if (Array.isArray(player.revealedRequirementIds) && player.revealedRequirementIds.includes(arch.id)) return true;
         if (arch.tier === "Royal") return false;
-        return evaluation.ready || (Array.isArray(player.revealedRequirementIds) && player.revealedRequirementIds.includes(arch.id));
+        return evaluation.ready;
+      }
+
+      function canShowAchievementRequirement(player, arch, evaluation) {
+        if (evaluation.isUnlocked) return true;
+        if (Array.isArray(player.revealedRequirementIds) && player.revealedRequirementIds.includes(arch.id)) return true;
+        if (arch.tier === "Royal") return false;
+        if (arch.tier === "Base") return evaluation.ready;
+        return evaluation.rankChecks.length > 0 && evaluation.rankChecks.every(check => check.met);
       }
 
       // =======================================================================
@@ -1671,21 +1676,20 @@
         showToast("Added " + newP.characterName + " tab.", "success");
       };
 
-      window.removePlayerTab = function (playerId) {
-        if (roomData.players.length <= 1) {
-          showToast("At least one player tab must remain.", "warn");
+      window.restoreMissingDefaultPlayers = function () {
+        if (!isDm) return;
+        const missing = createDefaultRoomData().players.filter(
+          defaultPlayer => !roomData.players.some(player => player.id === defaultPlayer.id)
+        );
+        if (!missing.length) {
+          showToast("All standard player tabs are already present.", "info");
           return;
         }
-        const idx = roomData.players.findIndex(p => p.id === playerId);
-        if (idx === -1) return;
-        const removed = roomData.players[idx];
-        roomData.players.splice(idx, 1);
-        if (activePlayerId === playerId) {
-          activePlayerId = roomData.players[0].id;
-        }
-        saveAndBroadcast("Removed " + removed.characterName);
+        roomData.players.push(...missing);
+        const names = missing.map(player => player.characterName).join(", ");
+        saveAndBroadcast("Restored default player tabs: " + names);
         renderAll(false);
-        showToast("Removed " + removed.characterName + ".", "info");
+        showToast("Restored " + names + " with fresh player data. Import a backup to recover earlier progress.", "success");
       };
 
       window.updatePlayerField = function (playerId, field, value) {
@@ -1697,23 +1701,6 @@
         }
         saveAndBroadcast(p.characterName + ": updated " + field);
         renderAll(false);
-      };
-
-      window.awakenBaseArchetype = function (playerId, baseId) {
-        const p = roomData.players.find(item => item.id === playerId);
-        const arch = ARCH_BY_ID[baseId];
-        if (!p || !arch) return;
-        p.awakenedBaseId = baseId;
-        if (!p.unlockedIds.includes(baseId)) {
-          p.unlockedIds.push(baseId);
-        }
-        p.selectedArchetypeId = baseId;
-        if (typeof p.axpByArchetype[baseId] !== "number") {
-          p.axpByArchetype[baseId] = 0;
-        }
-        saveAndBroadcast(p.characterName + " awakened " + arch.archetype + " (Rank 1)");
-        renderAll(false);
-        showToast(p.characterName + " awakened " + arch.archetype + " at Rank 1!", "success");
       };
 
       window.adjustPlayerAxp = function (playerId, archId, amount, isExact) {
@@ -1963,7 +1950,6 @@
       function renderPlayerTab() {
         const ws = document.getElementById("workspace");
         const p = getActivePlayer();
-        const baseList = getBaseArchetypes();
         const selArchId = ARCH_BY_ID[p.selectedArchetypeId] ? p.selectedArchetypeId : "seeker";
         const selAxp = Number(p.axpByArchetype[selArchId] || 0);
         const selRank = computeRank(selAxp);
@@ -1977,7 +1963,9 @@
           if (filterStatus === "Locked" && ev.status !== "locked") return false;
           if (filterLineage !== "All" && arch.lineage !== filterLineage) return false;
           if (q) {
-            const requirementText = canShowRequirements(p, arch, ev) ? " " + arch.prereqText + " " + arch.achievementText : "";
+            const prerequisiteText = canShowRequirements(p, arch, ev) ? " " + arch.prereqText : "";
+            const achievementText = canShowAchievementRequirement(p, arch, ev) ? " " + arch.achievementText : "";
+            const requirementText = prerequisiteText + achievementText;
             const hay = (arch.archetype + " " + arch.lineage + " " + arch.tier + " " + arch.ideals + requirementText).toLowerCase();
             if (!hay.includes(q)) return false;
           }
@@ -1990,7 +1978,7 @@
 
         ws.innerHTML =
           '<div class="section-stack">' +
-            // Character & Awakening Card
+            // Character Card
             '<section class="panel">' +
               '<div class="panel-head">' +
                 '<div class="row-flex" style="gap: 12px; align-items: flex-end;">' +
@@ -2009,9 +1997,6 @@
                     '<span class="pill" style="color: #fde68a;">Ready: ' + readyCount + '</span>' +
                   '</div>' +
                 '</div>' +
-                (roomData.players.length > 1
-                  ? '<button type="button" class="btn btn-rose-soft btn-sm" onclick="removePlayerTab(\'' + escapeAttr(p.id) + '\')">Remove Tab</button>'
-                  : '') +
               '</div>' +
 
               '<div class="tribe-strip">' +
@@ -2019,28 +2004,7 @@
                 '<div><strong style="color: #fda4af;">Weakness:</strong> <span style="color: var(--text-muted);">' + escapeHtml(tribe.weak) + '</span></div>' +
               '</div>' +
 
-              '<div class="grid-2">' +
-                // Left: Awakening Ideal & Rank 1 Trigger
-                '<div class="card">' +
-                  '<label class="field-label" style="color: var(--gold-bright);" for="ideal-input-' + escapeAttr(p.id) + '">Declared Awakening Ideal</label>' +
-                  '<input id="ideal-input-' + escapeAttr(p.id) + '" type="text" class="input" style="margin-bottom: 10px;" placeholder="Speak your ideal—what truth will you stand for?" value="' + escapeAttr(p.declaredIdeal) + '" onchange="updatePlayerField(\'' + escapeAttr(p.id) + '\', \'declaredIdeal\', this.value)" />' +
-
-                  '<div class="row-flex" style="margin-bottom: 8px;">' +
-                    '<select id="awaken-sel-' + escapeAttr(p.id) + '" class="select" style="flex: 1;">' +
-                      baseList.map(b => '<option value="' + escapeAttr(b.id) + '" ' + (p.awakenedBaseId === b.id ? "selected" : "") + '>' + escapeHtml(b.archetype) + ' (' + escapeHtml(b.lineage) + ')</option>').join("") +
-                    '</select>' +
-                    '<button type="button" class="btn btn-gold btn-sm" onclick="awakenBaseArchetype(\'' + escapeAttr(p.id) + '\', document.getElementById(\'awaken-sel-' + escapeAttr(p.id) + '\').value)">Awaken Rank 1</button>' +
-                  '</div>' +
-
-                  (p.id === "choy"
-                    ? '<label class="row-flex" style="font-size: 11px; color: var(--text-muted); cursor: pointer;">' +
-                        '<input type="checkbox" ' + (p.awakenedSession1 ? "checked" : "") + ' onchange="updatePlayerField(\'' + escapeAttr(p.id) + '\', \'awakenedSession1\', this.checked)" />' +
-                        '<span>Session 1 Cliffhanger Awakening (Day 1 Finale)</span>' +
-                      '</label>'
-                    : '<div style="font-size: 11px; color: var(--text-muted);">Awakened Base: <strong style="color: #6ee7b7;">' + (p.awakenedBaseId && ARCH_BY_ID[p.awakenedBaseId] ? escapeHtml(ARCH_BY_ID[p.awakenedBaseId].archetype) : "None yet") + '</strong></div>') +
-                '</div>' +
-
-                // Right: A-XP & Rank 1-8 Progress
+              '<div class="grid-2" style="grid-template-columns: minmax(0, 1fr);">' +
                 '<div class="card">' +
                   '<div class="row-flex" style="justify-content: space-between; margin-bottom: 6px;">' +
                     '<label class="field-label" style="color: var(--gold-bright); margin: 0;">Archetype A-XP &amp; Rank (1–8)</label>' +
@@ -2139,13 +2103,13 @@
               '<div class="grid-2 scroll-box">' +
                 achArchetypes.map(function (a) {
                   const done = Boolean(p.completedArchetypeAchs[a.id]);
-                  const canSeeAchievement = canShowRequirements(p, a, evaluateArchetype(p, a));
+                  const canSeeAchievement = canShowAchievementRequirement(p, a, evaluateArchetype(p, a));
                   return (
                     '<label class="card ' + (done ? "unlocked" : "") + '" style="padding: 10px 12px; display: flex; align-items: flex-start; gap: 9px; cursor: pointer;">' +
                       '<input type="checkbox" style="margin-top: 3px;" ' + (done ? "checked" : "") + ' onchange="toggleArchetypeAchievement(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(a.id) + '\')" />' +
                       '<div style="font-size: 12px;">' +
                         '<div style="font-weight: 700;">' + escapeHtml(a.archetype) + ' <span style="font-weight: 400; font-size: 11px; color: var(--text-muted);">(' + escapeHtml(a.lineage) + ' • ' + escapeHtml(a.tier) + ')</span></div>' +
-                        '<div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">' + (canSeeAchievement ? escapeHtml(a.achievementText) : 'Class-up requirement hidden by the DM.') + '</div>' +
+                        '<div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">' + (canSeeAchievement ? escapeHtml(a.achievementText) : 'Achievement hidden until its prerequisites are unlocked.') + '</div>' +
                       '</div>' +
                     '</label>'
                   );
@@ -2158,6 +2122,7 @@
       function renderArchetypeCard(player, arch) {
         const ev = evaluateArchetype(player, arch);
         const showRequirements = canShowRequirements(player, arch, ev);
+        const showAchievementRequirement = canShowAchievementRequirement(player, arch, ev);
         const explicitlyRevealed = Array.isArray(player.revealedRequirementIds) && player.revealedRequirementIds.includes(arch.id);
         const own = computeRank(player.axpByArchetype[arch.id] || 0);
 
@@ -2201,7 +2166,7 @@
           actionBtnLabel = "DM Override";
         }
 
-        const revealButton = document.body.classList.contains("gm") && arch.tier !== "Royal" && !ev.isUnlocked && !ev.ready
+        const revealButton = document.body.classList.contains("gm") && !ev.isUnlocked && (!ev.ready || arch.tier === "Royal")
           ? '<button type="button" class="btn btn-sm" onclick="setRequirementReveal(\'' + escapeAttr(player.id) + '\', \'' + escapeAttr(arch.id) + '\', ' + (!explicitlyRevealed) + ')">' + (explicitlyRevealed ? "Hide Requirement" : "Reveal Requirement") + '</button>'
           : '';
 
@@ -2221,11 +2186,11 @@
                 ? '<div style="font-size: 11px; margin-top: 6px;"><span style="color: var(--text-muted);">Prereq:</span> ' + escapeHtml(arch.prereqText) + '</div>'
                 : '<div style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Locked requirement hidden by the DM.</div>') +
               prereqHtml +
-              (showRequirements
+              (showAchievementRequirement
                 ? '<div style="font-size: 11px; color: var(--text-muted); margin-top: 7px;"><strong style="color: #fde68a;">Achievement:</strong> ' + escapeHtml(arch.achievementText) + '</div>'
-                : '') +
+                : '<div style="font-size: 11px; color: var(--text-muted); margin-top: 7px;">Achievement hidden until its prerequisites are unlocked.</div>') +
 
-              (showRequirements && ev.reason && !ev.isUnlocked && !roomData.dmOverride
+              (showRequirements && (!arch.requiresAchievement || showAchievementRequirement) && ev.reason && !ev.isUnlocked && !roomData.dmOverride
                 ? '<div style="margin-top: 7px; padding: 5px 8px; border-radius: 8px; background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.35); font-size: 10px; color: #fde68a;">' + escapeHtml(ev.reason) + '</div>'
                 : '') +
             '</div>' +
@@ -2247,7 +2212,7 @@
         requirementRevealPlayerId = target.id;
 
         const revealedIds = Array.isArray(target.revealedRequirementIds) ? target.revealedRequirementIds : [];
-        const revealableArchetypes = ARCHETYPES.filter(arch => arch.tier !== "Royal");
+        const revealableArchetypes = ARCHETYPES;
         return (
           '<section class="panel">' +
             '<div class="panel-head">' +
@@ -2267,7 +2232,7 @@
             '<div class="grid-2 scroll-box">' +
               revealableArchetypes.map(function (arch) {
                 const evaluation = evaluateArchetype(target, arch);
-                const alwaysVisible = evaluation.isUnlocked || evaluation.ready;
+                const alwaysVisible = evaluation.isUnlocked || (evaluation.ready && arch.tier !== "Royal");
                 const isRevealed = alwaysVisible || revealedIds.includes(arch.id);
                 return (
                   '<label class="card" style="padding: 10px 12px; display: flex; align-items: flex-start; gap: 9px; cursor: ' + (alwaysVisible ? "default" : "pointer") + ';">' +
@@ -2283,7 +2248,7 @@
                 );
               }).join("") +
             '</div>' +
-            '<p class="panel-sub" style="margin: 10px 0 0;">Royal-class requirements stay hidden until unlocked in play, as specified by the sheet.</p>' +
+            '<p class="panel-sub" style="margin: 10px 0 0;">The DM can reveal or hide prerequisites and achievement text independently for each player. New Royal classes with no rank details in the sheet still require DM Override to unlock.</p>' +
           '</section>'
         );
       }
@@ -2298,7 +2263,7 @@
         if (!isDm) return;
         const player = roomData.players.find(p => p.id === playerId);
         const arch = ARCH_BY_ID[archId];
-        if (!player || !arch || arch.tier === "Royal") return;
+        if (!player || !arch) return;
         const revealed = new Set(Array.isArray(player.revealedRequirementIds) ? player.revealedRequirementIds : []);
         if (shouldReveal) revealed.add(archId);
         else revealed.delete(archId);
@@ -2311,7 +2276,7 @@
         if (!isDm) return;
         const player = roomData.players.find(p => p.id === playerId);
         if (!player) return;
-        player.revealedRequirementIds = shouldReveal ? ARCHETYPES.filter(arch => arch.tier !== "Royal").map(arch => arch.id) : [];
+        player.revealedRequirementIds = shouldReveal ? ARCHETYPES.map(arch => arch.id) : [];
         saveAndBroadcast(player.characterName + (shouldReveal ? ": revealed all available class-up requirements" : ": hid locked class-up requirements"));
         renderAll(false);
       };
@@ -2340,6 +2305,7 @@
                   '<button type="button" class="btn btn-gold-soft btn-sm" onclick="openPasskeyModal(\'manage\')">' +
                     (roomData.dmPasskeyNormalized ? "Passkey: Set" : "Set Passkey") +
                   '</button>' +
+                  '<button type="button" class="btn btn-sm" onclick="restoreMissingDefaultPlayers()">Restore Missing Players</button>' +
                   '<button type="button" class="btn btn-sm" onclick="exportCampaignJson()">Export JSON</button>' +
                   '<label class="btn btn-sm" style="cursor: pointer;">' +
                     'Import JSON' +
