@@ -1,10 +1,11 @@
 // Paste the values from Firebase > Project settings > Your apps (Web).
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE",
-  databaseURL: "PASTE_HERE",
-  projectId: "PASTE_HERE",
-  appId: "PASTE_HERE"
+  apiKey: "AIzaSyASTm6JrlHrfRbdYgvDh4-2s_4b4pWKaKM",
+  authDomain: "archetype-tracker.firebaseapp.com",
+  projectId: "archetype-tracker",
+  storageBucket: "archetype-tracker.firebasestorage.app",
+  messagingSenderId: "546553582043",
+  appId: "1:546553582043:web:17bdaba8ecd31865ce57fe"
 };
 
 // Create these Email/Password users in Firebase Authentication with matching emails.
