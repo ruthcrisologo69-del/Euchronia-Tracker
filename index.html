@@ -826,82 +826,85 @@
         { id: "prince", lineage: "Prince", archetype: "Prince", tier: "Sovereign", ideals: "Unifying sovereign hope and buried truth of the realm", prereqText: "Sanctum/Story Milestone + Seeker Rank 4 (450 A-XP)", achievementText: "Claim the buried royal truth at a pivotal campaign turning point.", reqRanks: [{ archId: "seeker", minRank: 4 }], requiresAchievement: true },
 
         // Seeker (4)
-        { id: "seeker", lineage: "Seeker", archetype: "Seeker", tier: "Base", ideals: "Truth, curiosity, charting the unseen road", prereqText: "Awakening Ideal OR Post-Awakening Seeker Achievement", achievementText: "Uncover a hidden truth or chart an unknown path.", reqRanks: [], requiresAchievement: true },
-        { id: "magic_seeker", lineage: "Seeker", archetype: "Magic Seeker", tier: "Adept", ideals: "Piercing arcane mysteries and exploiting weaknesses", prereqText: "Seeker Rank 4 (450 A-XP) + Mage Rank 2 (100 A-XP)", achievementText: "Exploit an elemental or arcane weakness to break a foe's ward.", reqRanks: [{ archId: "seeker", minRank: 4 }, { archId: "mage", minRank: 2 }], requiresAchievement: false },
-        { id: "soul_hacker", lineage: "Seeker", archetype: "Soul Hacker", tier: "Elite", ideals: "Exposing hidden mechanisms and turning enemy magla", prereqText: "Magic Seeker Rank 5 (700 A-XP) + Faker Rank 3 (250 A-XP)", achievementText: "Turn an enemy's magic, guard, or deception against them.", reqRanks: [{ archId: "magic_seeker", minRank: 5 }, { archId: "faker", minRank: 3 }], requiresAchievement: false },
-        { id: "royal_seeker", lineage: "Seeker", archetype: "Royal Seeker", tier: "Royal", ideals: "Guiding the realm with clear-eyed truth", prereqText: "Soul Hacker Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Lead the party through a major sanctum or crisis using foresight.", reqRanks: [{ archId: "soul_hacker", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        { id: "seeker", lineage: "Seeker", archetype: "Seeker", tier: "Base", ideals: "Truth, curiosity, charting the unseen road", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "magic_seeker", lineage: "Seeker", archetype: "Magic Seeker", tier: "Adept", ideals: "Piercing arcane mysteries and exploiting weaknesses", prereqText: "Seeker Lv 4+", achievementText: "Reach Seeker Lv 4 (450 A-XP) + identify/decipher a magical anomaly or relic.", reqRanks: [{ archId: "seeker", minRank: 4 }], requiresAchievement: true },
+        { id: "soul_hacker", lineage: "Seeker", archetype: "Soul Hacker", tier: "Elite", ideals: "Exposing hidden mechanisms and turning enemy magla", prereqText: "Magic Seeker Lv 5+", achievementText: "Reach Magic Seeker Lv 5 (700 A-XP) + break through a mental ward, illusion, or spirit trial.", reqRanks: [{ archId: "magic_seeker", minRank: 5 }], requiresAchievement: true },
+        { id: "royal_seeker", lineage: "Seeker", archetype: "Royal Seeker", tier: "Royal", ideals: "Guiding the realm with clear-eyed truth", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "soul_hacker", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
-        // Mage (4)
-        { id: "mage", lineage: "Mage", archetype: "Mage", tier: "Base", ideals: "Knowledge and mastery of magla", prereqText: "Awakening Ideal OR Post-Awakening Mage Achievement", achievementText: "Channel arcane knowledge or elemental precision to turn a fight.", reqRanks: [], requiresAchievement: true },
-        { id: "wizard", lineage: "Mage", archetype: "Wizard", tier: "Adept", ideals: "Disciplined spellcraft and multi-element command", prereqText: "Mage Rank 4 (450 A-XP)", achievementText: "Hit multiple targets or exploit two elemental weaknesses in one battle.", reqRanks: [{ archId: "mage", minRank: 4 }], requiresAchievement: false },
-        { id: "elemental_master", lineage: "Mage", archetype: "Elemental Master", tier: "Elite", ideals: "Supreme command over elemental forces", prereqText: "Wizard Rank 5 (700 A-XP) + Summoner Rank 3 (250 A-XP)", achievementText: "Defeat a major boss or elite threat with high-tier elemental magic.", reqRanks: [{ archId: "wizard", minRank: 5 }, { archId: "summoner", minRank: 3 }], requiresAchievement: false },
-        { id: "royal_mage", lineage: "Mage", archetype: "Royal Mage", tier: "Royal", ideals: "Sovereign arcane wisdom reshaping the battlefield", prereqText: "Elemental Master Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Master a high-tier trial or anchor the party with supreme spellcraft.", reqRanks: [{ archId: "elemental_master", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        // Mage (5)
+        { id: "mage", lineage: "Mage", archetype: "Mage", tier: "Base", ideals: "Knowledge and mastery of magla", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "wizard", lineage: "Mage", archetype: "Wizard", tier: "Adept", ideals: "Disciplined spellcraft and multi-element command", prereqText: "Mage Lv 4+", achievementText: "Reach Mage Lv 4 (450 A-XP) + successfully counter or disrupt an enemy spell/magical hazard.", reqRanks: [{ archId: "mage", minRank: 4 }], requiresAchievement: true },
+        { id: "elemental_master", lineage: "Mage", archetype: "Elemental Master", tier: "Elite", ideals: "Supreme command over elemental forces", prereqText: "Wizard Lv 5+", achievementText: "Reach Wizard Lv 5 (700 A-XP) + deal fire, cold, and lightning damage in a single encounter.", reqRanks: [{ archId: "wizard", minRank: 5 }], requiresAchievement: true },
+        { id: "warlock", lineage: "Mage", archetype: "Warlock", tier: "Elite", ideals: "Power forged through a perilous pact", prereqText: "Wizard Lv 5 + Assassin Lv 4", achievementText: "Reach Wizard Lv 5 (700 A-XP) and Assassin Lv 4 (or strike a perilous pact).", reqRanks: [{ archId: "wizard", minRank: 5 }, { archId: "assassin", minRank: 4 }], requiresAchievement: true },
+        { id: "royal_mage", lineage: "Mage", archetype: "Royal Archmage", tier: "Royal", ideals: "Sovereign arcane wisdom reshaping the battlefield", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "elemental_master", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
         // Warrior (4)
-        { id: "warrior", lineage: "Warrior", archetype: "Warrior", tier: "Base", ideals: "Courage and meeting danger head-on", prereqText: "Awakening Ideal OR Post-Awakening Warrior Achievement", achievementText: "Hold the front line or land a decisive strike against a strong foe.", reqRanks: [], requiresAchievement: true },
-        { id: "swordmaster", lineage: "Warrior", archetype: "Swordmaster", tier: "Adept", ideals: "Blade discipline and cutting cleanly through defenses", prereqText: "Warrior Rank 4 (450 A-XP)", achievementText: "Deliver a precision or multi-strike finisher breaking enemy momentum.", reqRanks: [{ archId: "warrior", minRank: 4 }], requiresAchievement: false },
-        { id: "samurai", lineage: "Warrior", archetype: "Samurai", tier: "Elite", ideals: "Calm lethal focus and honor under pressure", prereqText: "Swordmaster Rank 5 (700 A-XP) + Brawler Rank 3 (250 A-XP)", achievementText: "Defeat a dangerous foe with disciplined timing and martial blows.", reqRanks: [{ archId: "swordmaster", minRank: 5 }, { archId: "brawler", minRank: 3 }], requiresAchievement: false },
-        { id: "royal_warrior", lineage: "Warrior", archetype: "Royal Warrior", tier: "Royal", ideals: "Unconquerable valor inspiring every ally", prereqText: "Samurai Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Stand as an unbreakable vanguard in a major story or dragon trial.", reqRanks: [{ archId: "samurai", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        { id: "warrior", lineage: "Warrior", archetype: "Warrior", tier: "Base", ideals: "Courage and meeting danger head-on", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "swordmaster", lineage: "Warrior", archetype: "Swordmaster", tier: "Adept", ideals: "Blade discipline and cutting cleanly through defenses", prereqText: "Warrior Lv 4+", achievementText: "Reach Warrior Lv 4 (450 A-XP) + win a solo duel or land a decisive critical/riposte blow.", reqRanks: [{ archId: "warrior", minRank: 4 }], requiresAchievement: true },
+        { id: "samurai", lineage: "Warrior", archetype: "Samurai", tier: "Elite", ideals: "Calm lethal focus and honor under pressure", prereqText: "Swordmaster Lv 5 + General Lv 4", achievementText: "Reach Swordmaster Lv 5 (700 A-XP) and General Lv 4.", reqRanks: [{ archId: "swordmaster", minRank: 5 }, { archId: "general", minRank: 4 }], requiresAchievement: true },
+        { id: "royal_warrior", lineage: "Warrior", archetype: "Royal Warrior", tier: "Royal", ideals: "Unconquerable valor inspiring every ally", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "samurai", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
-        // Knight (4)
-        { id: "knight", lineage: "Knight", archetype: "Knight", tier: "Base", ideals: "Duty and protecting allies from harm", prereqText: "Awakening Ideal OR Post-Awakening Knight Achievement", achievementText: "Shield an ally from severe harm or hold a choke point under assault.", reqRanks: [], requiresAchievement: true },
-        { id: "magic_knight", lineage: "Knight", archetype: "Magic Knight", tier: "Adept", ideals: "Warded chivalry blending steel and protective magla", prereqText: "Knight Rank 4 (450 A-XP) + Mage Rank 2 (100 A-XP)", achievementText: "Combine guard/defensive stance with magla to protect the party.", reqRanks: [{ archId: "knight", minRank: 4 }, { archId: "mage", minRank: 2 }], requiresAchievement: false },
-        { id: "paladin", lineage: "Knight", archetype: "Paladin", tier: "Elite", ideals: "Radiant oath and purifying corruption", prereqText: "Magic Knight Rank 5 (700 A-XP) + Healer Rank 3 (250 A-XP)", achievementText: "Purge dark/cursed pressure or keep an endangered ally standing.", reqRanks: [{ archId: "magic_knight", minRank: 5 }, { archId: "healer", minRank: 3 }], requiresAchievement: false },
-        { id: "royal_knight", lineage: "Knight", archetype: "Royal Knight", tier: "Royal", ideals: "Sovereign bulwark impervious to despair", prereqText: "Paladin Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Anchor party survival through cataclysmic boss or sanctum trials.", reqRanks: [{ archId: "paladin", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        // Knight (5)
+        { id: "knight", lineage: "Knight", archetype: "Knight", tier: "Base", ideals: "Duty and protecting allies from harm", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "magic_knight", lineage: "Knight", archetype: "Magic Knight", tier: "Adept", ideals: "Warded chivalry blending steel and protective magla", prereqText: "Knight Lv 4 + Mage Lv 3", achievementText: "Reach Knight Lv 4 (450 A-XP) and Mage Lv 3.", reqRanks: [{ archId: "knight", minRank: 4 }, { archId: "mage", minRank: 3 }], requiresAchievement: true },
+        { id: "paladin", lineage: "Knight", archetype: "Paladin", tier: "Elite", ideals: "Radiant oath and purifying corruption", prereqText: "Magic Knight Lv 5+", achievementText: "Reach Magic Knight Lv 5 (700 A-XP) + uphold a sworn oath even when costly.", reqRanks: [{ archId: "magic_knight", minRank: 5 }], requiresAchievement: true },
+        { id: "dark_knight", lineage: "Knight", archetype: "Dark Knight", tier: "Elite", ideals: "Balancing martial discipline with shadowed spellcraft", prereqText: "Magic Knight Lv 5 + Wizard Lv 4", achievementText: "Reach Magic Knight Lv 5 (700 A-XP) and Wizard Lv 4.", reqRanks: [{ archId: "magic_knight", minRank: 5 }, { archId: "wizard", minRank: 4 }], requiresAchievement: true },
+        { id: "royal_knight", lineage: "Knight", archetype: "Royal Knight", tier: "Royal", ideals: "Sovereign bulwark impervious to despair", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "paladin", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
         // Thief (4)
-        { id: "thief", lineage: "Thief", archetype: "Thief", tier: "Base", ideals: "Freedom, quick wit, reclaiming what others hoard", prereqText: "Awakening Ideal OR Post-Awakening Thief Achievement", achievementText: "Outmaneuver an ambush, slip past guards, or seize a critical edge.", reqRanks: [], requiresAchievement: true },
-        { id: "assassin", lineage: "Thief", archetype: "Assassin", tier: "Adept", ideals: "Silent precision striking weak points early", prereqText: "Thief Rank 4 (450 A-XP)", achievementText: "Land a high-impact ambush, crit, or takedown from advantage.", reqRanks: [{ archId: "thief", minRank: 4 }], requiresAchievement: false },
-        { id: "ninja", lineage: "Thief", archetype: "Ninja", tier: "Elite", ideals: "Shadow mastery and elusive speed", prereqText: "Assassin Rank 5 (700 A-XP) + Masked Dancer Rank 3 (250 A-XP)", achievementText: "Evade major threats while disrupting key targets or combos.", reqRanks: [{ archId: "assassin", minRank: 5 }, { archId: "masked_dancer", minRank: 3 }], requiresAchievement: false },
-        { id: "royal_thief", lineage: "Thief", archetype: "Royal Thief", tier: "Royal", ideals: "Stealing back destiny from entrenched tyranny", prereqText: "Ninja Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Pull off a pivotal infiltration or decisive strike against a major foe.", reqRanks: [{ archId: "ninja", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        { id: "thief", lineage: "Thief", archetype: "Thief", tier: "Base", ideals: "Freedom, quick wit, reclaiming what others hoard", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "assassin", lineage: "Thief", archetype: "Assassin", tier: "Adept", ideals: "Silent precision striking weak points early", prereqText: "Thief Lv 4+", achievementText: "Reach Thief Lv 4 (450 A-XP) + neutralize a high-value target from stealth/surprise.", reqRanks: [{ archId: "thief", minRank: 4 }], requiresAchievement: true },
+        { id: "ninja", lineage: "Thief", archetype: "Ninja", tier: "Elite", ideals: "Shadow mastery and elusive speed", prereqText: "Assassin Lv 5 + Sniper Lv 4", achievementText: "Reach Assassin Lv 5 (700 A-XP) and Sniper Lv 4.", reqRanks: [{ archId: "assassin", minRank: 5 }, { archId: "sniper", minRank: 4 }], requiresAchievement: true },
+        { id: "royal_thief", lineage: "Thief", archetype: "Royal Thief", tier: "Royal", ideals: "Stealing back destiny from entrenched tyranny", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "ninja", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
         // Masked Dancer (3)
-        { id: "masked_dancer", lineage: "Masked Dancer", archetype: "Masked Dancer", tier: "Base", ideals: "Expression, shifting personas, moving hearts", prereqText: "Awakening Ideal OR Post-Awakening Masked Dancer Achievement", achievementText: "Shift encounter momentum through performance, distraction, or morale.", reqRanks: [], requiresAchievement: true },
-        { id: "persona_master", lineage: "Masked Dancer", archetype: "Persona Master", tier: "Adept", ideals: "Fluid identity adapting to every moment", prereqText: "Masked Dancer Rank 4 (450 A-XP) + Faker Rank 2 (100 A-XP)", achievementText: "Adapt across multiple roles or buff/debuff swings in one fight.", reqRanks: [{ archId: "masked_dancer", minRank: 4 }, { archId: "faker", minRank: 2 }], requiresAchievement: false },
-        { id: "royal_dancer", lineage: "Masked Dancer", archetype: "Royal Dancer", tier: "Royal", ideals: "Captivating the stage of fate to rally hope", prereqText: "Persona Master Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Inspire a major breakthrough or turn a climactic battle.", reqRanks: [{ archId: "persona_master", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        { id: "masked_dancer", lineage: "Masked Dancer", archetype: "Masked Dancer", tier: "Base", ideals: "Expression, shifting personas, moving hearts", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "persona_master", lineage: "Masked Dancer", archetype: "Persona Master", tier: "Elite", ideals: "Fluid identity adapting to every moment", prereqText: "Masked Dancer Lv 5 + Faker Lv 4", achievementText: "Reach Masked Dancer Lv 5 (700 A-XP) and Faker Lv 4.", reqRanks: [{ archId: "masked_dancer", minRank: 5 }, { archId: "faker", minRank: 4 }], requiresAchievement: true },
+        { id: "royal_dancer", lineage: "Masked Dancer", archetype: "Royal Masked Dancer", tier: "Royal", ideals: "Captivating the stage of fate to rally hope", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "persona_master", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
         // Summoner (3)
-        { id: "summoner", lineage: "Summoner", archetype: "Summoner", tier: "Base", ideals: "Bonds beyond the present and honoring old pacts", prereqText: "Awakening Ideal OR Post-Awakening Summoner Achievement", achievementText: "Forge a meaningful bond or call forth aid in a dire moment.", reqRanks: [], requiresAchievement: true },
-        { id: "devil_summoner", lineage: "Summoner", archetype: "Devil Summoner", tier: "Adept", ideals: "Commanding fierce ancient forces without losing self", prereqText: "Summoner Rank 4 (450 A-XP) + Mage Rank 2 (100 A-XP)", achievementText: "Bind or command potent summoned pressure against tough foes.", reqRanks: [{ archId: "summoner", minRank: 4 }, { archId: "mage", minRank: 2 }], requiresAchievement: false },
-        { id: "royal_summoner", lineage: "Summoner", archetype: "Royal Summoner", tier: "Royal", ideals: "Uniting ancient legacies in service of the future", prereqText: "Devil Summoner Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Invoke supreme summoned might in a high-tier trial or finale arc.", reqRanks: [{ archId: "devil_summoner", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        { id: "summoner", lineage: "Summoner", archetype: "Summoner", tier: "Base", ideals: "Bonds beyond the present and honoring old pacts", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "devil_summoner", lineage: "Summoner", archetype: "Devil Summoner", tier: "Elite", ideals: "Commanding fierce ancient forces without losing self", prereqText: "Summoner Lv 5 + Magic Seeker Lv 4", achievementText: "Reach Summoner Lv 5 (700 A-XP) and Magic Seeker Lv 4.", reqRanks: [{ archId: "summoner", minRank: 5 }, { archId: "magic_seeker", minRank: 4 }], requiresAchievement: true },
+        { id: "royal_summoner", lineage: "Summoner", archetype: "Royal Summoner", tier: "Royal", ideals: "Uniting ancient legacies in service of the future", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "devil_summoner", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
         // Berserker (3)
-        { id: "berserker", lineage: "Berserker", archetype: "Berserker", tier: "Base", ideals: "Unbound passion and refusing to be caged by fear", prereqText: "Awakening Ideal OR Post-Awakening Berserker Achievement", achievementText: "Break through overwhelming odds with fearless resolve.", reqRanks: [], requiresAchievement: true },
-        { id: "destroyer", lineage: "Berserker", archetype: "Destroyer", tier: "Adept", ideals: "Shattering heavy obstacles and armored foes", prereqText: "Berserker Rank 4 (450 A-XP)", achievementText: "Smash through heavy defenses, multi-part foes, or high-HP targets.", reqRanks: [{ archId: "berserker", minRank: 4 }], requiresAchievement: false },
-        { id: "royal_berserker", lineage: "Berserker", archetype: "Royal Berserker", tier: "Royal", ideals: "Channeling fierce wrath into unstoppable liberation", prereqText: "Destroyer Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Unleash devastating frontline power against a late-game boss.", reqRanks: [{ archId: "destroyer", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        { id: "berserker", lineage: "Berserker", archetype: "Berserker", tier: "Base", ideals: "Unbound passion and refusing to be caged by fear", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "destroyer", lineage: "Berserker", archetype: "Destroyer", tier: "Elite", ideals: "Shattering heavy obstacles and armored foes", prereqText: "Berserker Lv 5+", achievementText: "Reach Berserker Lv 5 (700 A-XP) + defeat a boss/colossal foe with a heavy finishing blow.", reqRanks: [{ archId: "berserker", minRank: 5 }], requiresAchievement: true },
+        { id: "royal_berserker", lineage: "Berserker", archetype: "Royal Berserker", tier: "Royal", ideals: "Channeling fierce wrath into unstoppable liberation", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "destroyer", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
         // Gunner (4)
-        { id: "gunner", lineage: "Gunner", archetype: "Gunner", tier: "Base", ideals: "Clear aim and calm nerve answering from afar", prereqText: "Awakening Ideal OR Post-Awakening Gunner Achievement", achievementText: "Neutralize a key threat or land a clutch ranged shot.", reqRanks: [], requiresAchievement: true },
-        { id: "sniper", lineage: "Gunner", archetype: "Sniper", tier: "Adept", ideals: "Patience and pinpoint accuracy at long range", prereqText: "Gunner Rank 4 (450 A-XP)", achievementText: "Score a pivotal long-range hit or drop a priority target early.", reqRanks: [{ archId: "gunner", minRank: 4 }], requiresAchievement: false },
-        { id: "dragoon", lineage: "Gunner", archetype: "Dragoon", tier: "Elite", ideals: "Steadiness against colossal beasts and dragons", prereqText: "Sniper Rank 5 (700 A-XP) + Knight Rank 3 (250 A-XP)", achievementText: "Cripple or defeat a colossal beast, dragon, or monstrous boss.", reqRanks: [{ archId: "sniper", minRank: 5 }, { archId: "knight", minRank: 3 }], requiresAchievement: false },
-        { id: "royal_gunner", lineage: "Gunner", archetype: "Royal Gunner", tier: "Royal", ideals: "Decisive marksmanship ending crises cleanly", prereqText: "Dragoon Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Deliver a decisive ranged strike in a high-stakes boss or trial.", reqRanks: [{ archId: "dragoon", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        { id: "gunner", lineage: "Gunner", archetype: "Gunner", tier: "Base", ideals: "Clear aim and calm nerve answering from afar", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "sniper", lineage: "Gunner", archetype: "Sniper", tier: "Adept", ideals: "Patience and pinpoint accuracy at long range", prereqText: "Gunner Lv 4 + Seeker Lv 3", achievementText: "Reach Gunner Lv 4 (450 A-XP) and Seeker Lv 3.", reqRanks: [{ archId: "gunner", minRank: 4 }, { archId: "seeker", minRank: 3 }], requiresAchievement: true },
+        { id: "dragoon", lineage: "Gunner", archetype: "Dragoon", tier: "Elite", ideals: "Steadiness against colossal beasts and dragons", prereqText: "Sniper Lv 5 + Magic Knight Lv 4", achievementText: "Reach Sniper Lv 5 (700 A-XP) and Magic Knight Lv 4.", reqRanks: [{ archId: "sniper", minRank: 5 }, { archId: "magic_knight", minRank: 4 }], requiresAchievement: true },
+        { id: "royal_gunner", lineage: "Gunner", archetype: "Royal Marksman", tier: "Royal", ideals: "Decisive marksmanship ending crises cleanly", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "dragoon", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
-        // Healer (3)
-        { id: "healer", lineage: "Healer", archetype: "Healer", tier: "Base", ideals: "Compassion and preserving life", prereqText: "Awakening Ideal OR Post-Awakening Healer Achievement", achievementText: "Pull an ally back from the brink or mend severe wounds in crisis.", reqRanks: [], requiresAchievement: true },
-        { id: "cleric", lineage: "Healer", archetype: "Cleric", tier: "Adept", ideals: "Steadfast grace and cleansing affliction", prereqText: "Healer Rank 4 (450 A-XP)", achievementText: "Cleanse nasty status effects or sustain the party through boss damage.", reqRanks: [{ archId: "healer", minRank: 4 }], requiresAchievement: false },
-        { id: "savior", lineage: "Healer", archetype: "Savior", tier: "Elite", ideals: "Unwavering mercy defying despair", prereqText: "Cleric Rank 5 (700 A-XP) + Commander Rank 3 (250 A-XP)", achievementText: "Save the party from a near-wipe or turn a desperate recovery.", reqRanks: [{ archId: "cleric", minRank: 5 }, { archId: "commander", minRank: 3 }], requiresAchievement: false },
+        // Healer (4)
+        { id: "healer", lineage: "Healer", archetype: "Healer", tier: "Base", ideals: "Compassion and preserving life", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "cleric", lineage: "Healer", archetype: "Cleric", tier: "Adept", ideals: "Steadfast grace and cleansing affliction", prereqText: "Healer Lv 4+", achievementText: "Reach Healer Lv 4 (450 A-XP) + cleanse a severe poison, curse, or paralysis from an ally.", reqRanks: [{ archId: "healer", minRank: 4 }], requiresAchievement: true },
+        { id: "savior", lineage: "Healer", archetype: "Saviour", tier: "Elite", ideals: "Unwavering mercy defying despair", prereqText: "Cleric Lv 5+", achievementText: "Reach Cleric Lv 5 (700 A-XP) + bring multiple allies back from critical danger in one fight.", reqRanks: [{ archId: "cleric", minRank: 5 }], requiresAchievement: true },
+        { id: "royal_savior", lineage: "Healer", archetype: "Royal Saviour", tier: "Royal", ideals: "Sovereign restoration in the darkest hour", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [], requiresAchievement: false, requiresDmUnlock: true },
 
-        // Brawler (3)
-        { id: "brawler", lineage: "Brawler", archetype: "Brawler", tier: "Base", ideals: "Self-reliance and standing tall with grit", prereqText: "Awakening Ideal OR Post-Awakening Brawler Achievement", achievementText: "Win a tough close-quarters clash or endure heavy punishment.", reqRanks: [], requiresAchievement: true },
-        { id: "pugilist", lineage: "Brawler", archetype: "Pugilist", tier: "Adept", ideals: "Relentless rhythm and close-range pressure", prereqText: "Brawler Rank 4 (450 A-XP)", achievementText: "Chain close-quarters strikes or stagger a tough melee foe.", reqRanks: [{ archId: "brawler", minRank: 4 }], requiresAchievement: false },
-        { id: "martial_artist", lineage: "Brawler", archetype: "Martial Artist", tier: "Elite", ideals: "Harmony of body and spirit", prereqText: "Pugilist Rank 5 (700 A-XP) + Warrior Rank 3 (250 A-XP)", achievementText: "Show peak close-quarters mastery against an elite or boss.", reqRanks: [{ archId: "pugilist", minRank: 5 }, { archId: "warrior", minRank: 3 }], requiresAchievement: false },
+        // Brawler (4)
+        { id: "brawler", lineage: "Brawler", archetype: "Brawler", tier: "Base", ideals: "Self-reliance and standing tall with grit", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "pugilist", lineage: "Brawler", archetype: "Pugilist", tier: "Adept", ideals: "Relentless rhythm and close-range pressure", prereqText: "Brawler Lv 4+", achievementText: "Reach Brawler Lv 4 (450 A-XP) + absorb/deflect heavy hits and counter-strike.", reqRanks: [{ archId: "brawler", minRank: 4 }], requiresAchievement: true },
+        { id: "martial_artist", lineage: "Brawler", archetype: "Martial Artist", tier: "Elite", ideals: "Harmony of body and spirit", prereqText: "Pugilist Lv 5+", achievementText: "Reach Pugilist Lv 5 (700 A-XP) + complete a physical/endurance trial.", reqRanks: [{ archId: "pugilist", minRank: 5 }], requiresAchievement: true },
+        { id: "royal_pugilist", lineage: "Brawler", archetype: "Royal Pugilist", tier: "Royal", ideals: "Unmatched mastery of close-quarters combat", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [], requiresAchievement: false, requiresDmUnlock: true },
 
         // Faker (3)
-        { id: "faker", lineage: "Faker", archetype: "Faker", tier: "Base", ideals: "Cleverness and subverting rigid authority", prereqText: "Awakening Ideal OR Post-Awakening Faker Achievement", achievementText: "Outsmart a stronger foe, bluff past trouble, or flip bad odds.", reqRanks: [], requiresAchievement: true },
-        { id: "trickster", lineage: "Faker", archetype: "Trickster", tier: "Adept", ideals: "Unpredictability disrupting enemy plans", prereqText: "Faker Rank 4 (450 A-XP)", achievementText: "Disrupt a boss's buff/actions or punish enemy overconfidence.", reqRanks: [{ archId: "faker", minRank: 4 }], requiresAchievement: false },
-        { id: "royal_faker", lineage: "Faker", archetype: "Royal Faker", tier: "Royal", ideals: "Outplaying fate when stacked against you", prereqText: "Trickster Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Pull off a game-changing gambit in a major encounter.", reqRanks: [{ archId: "trickster", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        { id: "faker", lineage: "Faker", archetype: "Faker", tier: "Base", ideals: "Cleverness and subverting rigid authority", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "trickster", lineage: "Faker", archetype: "Trickster", tier: "Elite", ideals: "Unpredictability disrupting enemy plans", prereqText: "Faker Lv 5+", achievementText: "Reach Faker Lv 5 (700 A-XP) + fool an entire enemy squad with an illusion or gambit.", reqRanks: [{ archId: "faker", minRank: 5 }], requiresAchievement: true },
+        { id: "royal_faker", lineage: "Faker", archetype: "Royal Trickster", tier: "Royal", ideals: "Outplaying fate when stacked against you", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "trickster", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
         // Commander (4)
-        { id: "commander", lineage: "Commander", archetype: "Commander", tier: "Base", ideals: "Unity and turning scattered effort into shared strength", prereqText: "Awakening Ideal OR Post-Awakening Commander Achievement", achievementText: "Coordinate allies for a strong play or rally under pressure.", reqRanks: [], requiresAchievement: true },
-        { id: "general", lineage: "Commander", archetype: "General", tier: "Adept", ideals: "Strategic command and decisive formations", prereqText: "Commander Rank 4 (450 A-XP)", achievementText: "Lead the party cleanly through a multi-wave or tactical fight.", reqRanks: [{ archId: "commander", minRank: 4 }], requiresAchievement: false },
-        { id: "warlord", lineage: "Commander", archetype: "Warlord", tier: "Elite", ideals: "Commanding presence multiplying team strikes", prereqText: "General Rank 5 (700 A-XP) + Knight Rank 3 (250 A-XP)", achievementText: "Orchestrate high-impact Synthesis combos or buff swings.", reqRanks: [{ archId: "general", minRank: 5 }, { archId: "knight", minRank: 3 }], requiresAchievement: false },
-        { id: "royal_commander", lineage: "Commander", archetype: "Royal Commander", tier: "Royal", ideals: "Sovereign leadership uniting ideals toward dawn", prereqText: "Warlord Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Command the party to victory in a defining milestone or trial.", reqRanks: [{ archId: "warlord", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
+        { id: "commander", lineage: "Commander", archetype: "Commander", tier: "Base", ideals: "Unity and turning scattered effort into shared strength", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "general", lineage: "Commander", archetype: "General", tier: "Adept", ideals: "Strategic command and decisive formations", prereqText: "Commander Lv 4 + Warrior Lv 3", achievementText: "Reach Commander Lv 4 (450 A-XP) and Warrior Lv 3.", reqRanks: [{ archId: "commander", minRank: 4 }, { archId: "warrior", minRank: 3 }], requiresAchievement: true },
+        { id: "warlord", lineage: "Commander", archetype: "Warlord", tier: "Elite", ideals: "Commanding presence multiplying team strikes", prereqText: "General Lv 5+", achievementText: "Reach General Lv 5 (700 A-XP) + lead the party to victory in a major multi-wave battle.", reqRanks: [{ archId: "general", minRank: 5 }], requiresAchievement: true },
+        { id: "royal_commander", lineage: "Commander", archetype: "Royal Commander", tier: "Royal", ideals: "Sovereign leadership uniting ideals toward dawn", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "warlord", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false },
 
-        // Merchant (4)
-        { id: "merchant", lineage: "Merchant", archetype: "Merchant", tier: "Base", ideals: "Resourcefulness and turning opportunity into survival", prereqText: "Awakening Ideal OR Post-Awakening Merchant Achievement", achievementText: "Secure vital resources, negotiate leverage, or turn coin into a win.", reqRanks: [], requiresAchievement: true },
-        { id: "tycoon", lineage: "Merchant", archetype: "Tycoon", tier: "Adept", ideals: "Bold investment and commanding leverage", prereqText: "Merchant Rank 4 (450 A-XP)", achievementText: "Leverage wealth, supplies, or trade-offs to overpower a challenge.", reqRanks: [{ archId: "merchant", minRank: 4 }], requiresAchievement: false },
-        { id: "grand_magnate", lineage: "Merchant", archetype: "Grand Magnate", tier: "Elite", ideals: "Mastery of scale, logistics, and high-value strikes", prereqText: "Tycoon Rank 5 (700 A-XP) + Faker Rank 3 (250 A-XP)", achievementText: "Execute an audacious high-value maneuver or finish a tough foe.", reqRanks: [{ archId: "tycoon", minRank: 5 }, { archId: "faker", minRank: 3 }], requiresAchievement: false },
-        { id: "royal_merchant", lineage: "Merchant", archetype: "Royal Merchant", tier: "Royal", ideals: "Prosperity lifting the realm rather than hoarding power", prereqText: "Tycoon Rank 7 (1,400 A-XP) + Prince Rank 1 (0 A-XP)", achievementText: "Turn resource mastery into a decisive late-game victory.", reqRanks: [{ archId: "tycoon", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false }
+        // Merchant (3)
+        { id: "merchant", lineage: "Merchant", archetype: "Merchant", tier: "Base", ideals: "Resourcefulness and turning opportunity into survival", prereqText: "Base Archetype (Awakening)", achievementText: "Hidden until awakened or discovered in play.", reqRanks: [], requiresAchievement: true },
+        { id: "tycoon", lineage: "Merchant", archetype: "Tycoon", tier: "Elite", ideals: "Bold investment and commanding leverage", prereqText: "Merchant Lv 5 + Commander Lv 4", achievementText: "Reach Merchant Lv 5 (700 A-XP) and Commander Lv 4.", reqRanks: [{ archId: "merchant", minRank: 5 }, { archId: "commander", minRank: 4 }], requiresAchievement: true },
+        { id: "royal_merchant", lineage: "Merchant", archetype: "Royal Tycoon", tier: "Royal", ideals: "Prosperity lifting the realm rather than hoarding power", prereqText: "Hidden (Royal Class Requirements)", achievementText: "Hidden until unlocked in play.", reqRanks: [{ archId: "tycoon", minRank: 7 }, { archId: "prince", minRank: 1 }], requiresAchievement: false }
       ];
 
       const ARCH_BY_ID = Object.fromEntries(ARCHETYPES.map(a => [a.id, a]));
@@ -937,6 +940,7 @@
               unlockedIds: [],
               axpByArchetype: createBlankAxpMap(),
               completedArchetypeAchs: {},
+              revealedRequirementIds: [],
               customAchievements: []
             },
             {
@@ -951,6 +955,7 @@
               unlockedIds: [],
               axpByArchetype: createBlankAxpMap(),
               completedArchetypeAchs: {},
+              revealedRequirementIds: [],
               customAchievements: []
             },
             {
@@ -965,6 +970,7 @@
               unlockedIds: [],
               axpByArchetype: createBlankAxpMap(),
               completedArchetypeAchs: {},
+              revealedRequirementIds: [],
               customAchievements: []
             },
             {
@@ -979,6 +985,7 @@
               unlockedIds: [],
               axpByArchetype: createBlankAxpMap(),
               completedArchetypeAchs: {},
+              revealedRequirementIds: [],
               customAchievements: []
             },
             {
@@ -993,6 +1000,7 @@
               unlockedIds: [],
               axpByArchetype: createBlankAxpMap(),
               completedArchetypeAchs: {},
+              revealedRequirementIds: [],
               customAchievements: []
             }
           ]
@@ -1024,6 +1032,7 @@
             unlockedIds: Array.isArray(p.unlockedIds) ? p.unlockedIds.filter(id => ARCH_BY_ID[id]) : [],
             axpByArchetype: Object.assign(createBlankAxpMap(), p.axpByArchetype || {}),
             completedArchetypeAchs: p.completedArchetypeAchs && typeof p.completedArchetypeAchs === "object" ? p.completedArchetypeAchs : {},
+            revealedRequirementIds: Array.isArray(p.revealedRequirementIds) ? p.revealedRequirementIds.filter(id => ARCH_BY_ID[id] && ARCH_BY_ID[id].tier !== "Royal") : [],
             customAchievements: Array.isArray(p.customAchievements) ? p.customAchievements : []
           }));
         }
@@ -1329,11 +1338,14 @@
           } else {
             ready = true;
           }
+        } else if (arch.requiresDmUnlock && !roomData.dmOverride) {
+          reason = "This Royal requirement is hidden; the DM must unlock it in play.";
+        } else if (!allRanksMet) {
+          reason = "Rank prerequisite not yet reached.";
+        } else if (arch.requiresAchievement && !achDone) {
+          reason = "Requires completing this class-up achievement or milestone.";
         } else {
-          ready = allRanksMet;
-          if (!allRanksMet) {
-            reason = "Rank prerequisite not yet reached.";
-          }
+          ready = true;
         }
 
         return {
@@ -1344,6 +1356,12 @@
           achDone: achDone,
           reason: reason
         };
+      }
+
+      function canShowRequirements(player, arch, evaluation) {
+        if (evaluation.isUnlocked) return true;
+        if (arch.tier === "Royal") return false;
+        return evaluation.ready || (Array.isArray(player.revealedRequirementIds) && player.revealedRequirementIds.includes(arch.id));
       }
 
       // =======================================================================
@@ -1642,6 +1660,7 @@
           unlockedIds: [],
           axpByArchetype: createBlankAxpMap(),
           completedArchetypeAchs: {},
+          revealedRequirementIds: [],
           customAchievements: []
         };
         roomData.players.push(newP);
@@ -1958,7 +1977,8 @@
           if (filterStatus === "Locked" && ev.status !== "locked") return false;
           if (filterLineage !== "All" && arch.lineage !== filterLineage) return false;
           if (q) {
-            const hay = (arch.archetype + " " + arch.lineage + " " + arch.tier + " " + arch.ideals + " " + arch.prereqText + " " + arch.achievementText).toLowerCase();
+            const requirementText = canShowRequirements(p, arch, ev) ? " " + arch.prereqText + " " + arch.achievementText : "";
+            const hay = (arch.archetype + " " + arch.lineage + " " + arch.tier + " " + arch.ideals + requirementText).toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1985,7 +2005,7 @@
                     '</select>' +
                   '</div>' +
                   '<div class="row-flex" style="padding-bottom: 2px;">' +
-                    '<span class="pill" style="color: #a7f3d0;">Unlocked: ' + unlockedCount + '/54</span>' +
+                    '<span class="pill" style="color: #a7f3d0;">Unlocked: ' + unlockedCount + '/' + ARCHETYPES.length + '</span>' +
                     '<span class="pill" style="color: #fde68a;">Ready: ' + readyCount + '</span>' +
                   '</div>' +
                 '</div>' +
@@ -2052,11 +2072,11 @@
               '</div>' +
             '</section>' +
 
-            // All 54 Archetypes & Unlock Prerequisites
+            // Archetypes & Unlock Prerequisites
             '<section class="panel">' +
               '<div class="panel-head">' +
                 '<div>' +
-                  '<h2 class="panel-title">Archetypes &amp; Unlock Progress (' + filtered.length + ' / 54)</h2>' +
+                  '<h2 class="panel-title">Archetypes &amp; Unlock Progress (' + filtered.length + ' / ' + ARCHETYPES.length + ')</h2>' +
                   '<p class="panel-sub">Rank Thresholds: R1=0 • R2=100 • R3=250 • R4=450 • R5=700 • R6=1,000 • R7=1,400 • R8=1,900 A-XP</p>' +
                 '</div>' +
                 '<div class="row-flex">' +
@@ -2065,7 +2085,7 @@
                     return '<button type="button" class="btn btn-sm ' + (active ? "btn-gold-soft" : "") + '" onclick="setFilterStatus(\'' + st + '\')">' + (st === "Ready" ? "Ready to Unlock" : st) + '</button>';
                   }).join("") +
                   '<select class="select" style="width: auto;" onchange="setFilterLineage(this.value)">' +
-                    '<option value="All" ' + (filterLineage === "All" ? "selected" : "") + '>All Lineages (15)</option>' +
+                    '<option value="All" ' + (filterLineage === "All" ? "selected" : "") + '>All Lineages (' + LINEAGES.length + ')</option>' +
                     LINEAGES.map(lin => '<option value="' + escapeAttr(lin) + '" ' + (filterLineage === lin ? "selected" : "") + '>' + escapeHtml(lin) + '</option>').join("") +
                   '</select>' +
                   '<input type="text" class="input" style="width: 175px;" placeholder="Search Archetype or ideal..." value="' + escapeAttr(searchQuery) + '" oninput="setSearchQuery(this.value)" />' +
@@ -2119,12 +2139,13 @@
               '<div class="grid-2 scroll-box">' +
                 achArchetypes.map(function (a) {
                   const done = Boolean(p.completedArchetypeAchs[a.id]);
+                  const canSeeAchievement = canShowRequirements(p, a, evaluateArchetype(p, a));
                   return (
                     '<label class="card ' + (done ? "unlocked" : "") + '" style="padding: 10px 12px; display: flex; align-items: flex-start; gap: 9px; cursor: pointer;">' +
                       '<input type="checkbox" style="margin-top: 3px;" ' + (done ? "checked" : "") + ' onchange="toggleArchetypeAchievement(\'' + escapeAttr(p.id) + '\', \'' + escapeAttr(a.id) + '\')" />' +
                       '<div style="font-size: 12px;">' +
                         '<div style="font-weight: 700;">' + escapeHtml(a.archetype) + ' <span style="font-weight: 400; font-size: 11px; color: var(--text-muted);">(' + escapeHtml(a.lineage) + ' • ' + escapeHtml(a.tier) + ')</span></div>' +
-                        '<div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">' + escapeHtml(a.achievementText) + '</div>' +
+                        '<div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">' + (canSeeAchievement ? escapeHtml(a.achievementText) : 'Class-up requirement hidden by the DM.') + '</div>' +
                       '</div>' +
                     '</label>'
                   );
@@ -2136,6 +2157,8 @@
 
       function renderArchetypeCard(player, arch) {
         const ev = evaluateArchetype(player, arch);
+        const showRequirements = canShowRequirements(player, arch, ev);
+        const explicitlyRevealed = Array.isArray(player.revealedRequirementIds) && player.revealedRequirementIds.includes(arch.id);
         const own = computeRank(player.axpByArchetype[arch.id] || 0);
 
         let cardClass = "card";
@@ -2149,7 +2172,7 @@
           statusBadge = '<span class="badge" style="color: #fde68a; border-color: var(--gold);">Ready</span>';
         }
 
-        const prereqHtml = ev.rankChecks.map(function (rc) {
+        const prereqHtml = showRequirements ? ev.rankChecks.map(function (rc) {
           return (
             '<div style="margin-top: 7px;">' +
               '<div class="row-flex" style="justify-content: space-between; font-size: 11px; margin-bottom: 3px;">' +
@@ -2163,7 +2186,7 @@
               '</div>' +
             '</div>'
           );
-        }).join("");
+        }).join("") : "";
 
         let actionBtnClass = "btn btn-sm";
         let actionBtnLabel = "Unlock";
@@ -2178,6 +2201,10 @@
           actionBtnLabel = "DM Override";
         }
 
+        const revealButton = document.body.classList.contains("gm") && arch.tier !== "Royal" && !ev.isUnlocked && !ev.ready
+          ? '<button type="button" class="btn btn-sm" onclick="setRequirementReveal(\'' + escapeAttr(player.id) + '\', \'' + escapeAttr(arch.id) + '\', ' + (!explicitlyRevealed) + ')">' + (explicitlyRevealed ? "Hide Requirement" : "Reveal Requirement") + '</button>'
+          : '';
+
         return (
           '<article class="' + cardClass + '" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">' +
             '<div>' +
@@ -2190,16 +2217,21 @@
               '</div>' +
 
               '<div style="font-size: 11px; font-style: italic; color: var(--text-muted); margin-top: 7px;">"' + escapeHtml(arch.ideals) + '"</div>' +
-              '<div style="font-size: 11px; margin-top: 6px;"><span style="color: var(--text-muted);">Prereq:</span> ' + escapeHtml(arch.prereqText) + '</div>' +
+              (showRequirements
+                ? '<div style="font-size: 11px; margin-top: 6px;"><span style="color: var(--text-muted);">Prereq:</span> ' + escapeHtml(arch.prereqText) + '</div>'
+                : '<div style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Locked requirement hidden by the DM.</div>') +
               prereqHtml +
-              '<div style="font-size: 11px; color: var(--text-muted); margin-top: 7px;"><strong style="color: #fde68a;">Achievement:</strong> ' + escapeHtml(arch.achievementText) + '</div>' +
+              (showRequirements
+                ? '<div style="font-size: 11px; color: var(--text-muted); margin-top: 7px;"><strong style="color: #fde68a;">Achievement:</strong> ' + escapeHtml(arch.achievementText) + '</div>'
+                : '') +
 
-              (ev.reason && !ev.isUnlocked && !roomData.dmOverride
+              (showRequirements && ev.reason && !ev.isUnlocked && !roomData.dmOverride
                 ? '<div style="margin-top: 7px; padding: 5px 8px; border-radius: 8px; background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.35); font-size: 10px; color: #fde68a;">' + escapeHtml(ev.reason) + '</div>'
                 : '') +
             '</div>' +
 
             '<div class="row-flex" style="justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border-subtle);">' +
+              revealButton +
               '<button type="button" class="btn btn-sm font-mono" onclick="adjustPlayerAxp(\'' + escapeAttr(player.id) + '\', \'' + escapeAttr(arch.id) + '\', 50)">+50 A-XP</button>' +
               '<button type="button" class="' + actionBtnClass + '" onclick="toggleArchetypeUnlock(\'' + escapeAttr(player.id) + '\', \'' + escapeAttr(arch.id) + '\')">' + actionBtnLabel + '</button>' +
             '</div>' +
@@ -2207,11 +2239,89 @@
         );
       }
 
+      let requirementRevealPlayerId = null;
+
+      function renderRequirementRevealPanel() {
+        const target = roomData.players.find(p => p.id === requirementRevealPlayerId) || roomData.players[0];
+        if (!target) return "";
+        requirementRevealPlayerId = target.id;
+
+        const revealedIds = Array.isArray(target.revealedRequirementIds) ? target.revealedRequirementIds : [];
+        const revealableArchetypes = ARCHETYPES.filter(arch => arch.tier !== "Royal");
+        return (
+          '<section class="panel">' +
+            '<div class="panel-head">' +
+              '<div>' +
+                '<h2 class="panel-title">Player Requirement Reveals</h2>' +
+                '<p class="panel-sub">Choose a player and reveal or hide locked class-up requirements on that player\'s shared page.</p>' +
+              '</div>' +
+              '<div class="row-flex">' +
+                '<label class="field-label" for="requirement-reveal-player" style="margin: 0;">Player</label>' +
+                '<select id="requirement-reveal-player" class="select" style="width: auto;" onchange="selectRequirementRevealPlayer(this.value)">' +
+                  roomData.players.map(p => '<option value="' + escapeAttr(p.id) + '" ' + (p.id === target.id ? "selected" : "") + '>' + escapeHtml(p.characterName || p.tabLabel) + '</option>').join("") +
+                '</select>' +
+                '<button type="button" class="btn btn-gold-soft btn-sm" onclick="setAllRequirementReveals(\'' + escapeAttr(target.id) + '\', true)">Reveal All</button>' +
+                '<button type="button" class="btn btn-sm" onclick="setAllRequirementReveals(\'' + escapeAttr(target.id) + '\', false)">Hide All</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid-2 scroll-box">' +
+              revealableArchetypes.map(function (arch) {
+                const evaluation = evaluateArchetype(target, arch);
+                const alwaysVisible = evaluation.isUnlocked || evaluation.ready;
+                const isRevealed = alwaysVisible || revealedIds.includes(arch.id);
+                return (
+                  '<label class="card" style="padding: 10px 12px; display: flex; align-items: flex-start; gap: 9px; cursor: ' + (alwaysVisible ? "default" : "pointer") + ';">' +
+                    '<input type="checkbox" style="margin-top: 3px;" ' + (isRevealed ? "checked" : "") + ' ' + (alwaysVisible ? "disabled" : "") + ' onchange="setRequirementReveal(\'' + escapeAttr(target.id) + '\', \'' + escapeAttr(arch.id) + '\', this.checked)" />' +
+                    '<span style="font-size: 12px;">' +
+                      '<strong>' + escapeHtml(arch.archetype) + '</strong> <span style="color: var(--text-muted);">(' + escapeHtml(arch.lineage) + ' • ' + escapeHtml(arch.tier) + ')</span>' +
+                      '<span style="display: block; color: var(--text-muted); margin-top: 3px;">' +
+                        (alwaysVisible ? "Already unlocked/ready" : (isRevealed ? "Revealed to this player" : "Hidden from this player")) +
+                        ' • ' + escapeHtml(arch.prereqText) + ' • ' + escapeHtml(arch.achievementText) +
+                      '</span>' +
+                    '</span>' +
+                  '</label>'
+                );
+              }).join("") +
+            '</div>' +
+            '<p class="panel-sub" style="margin: 10px 0 0;">Royal-class requirements stay hidden until unlocked in play, as specified by the sheet.</p>' +
+          '</section>'
+        );
+      }
+
+      window.selectRequirementRevealPlayer = function (playerId) {
+        if (!roomData.players.some(p => p.id === playerId)) return;
+        requirementRevealPlayerId = playerId;
+        renderAll(false);
+      };
+
+      window.setRequirementReveal = function (playerId, archId, shouldReveal) {
+        if (!isDm) return;
+        const player = roomData.players.find(p => p.id === playerId);
+        const arch = ARCH_BY_ID[archId];
+        if (!player || !arch || arch.tier === "Royal") return;
+        const revealed = new Set(Array.isArray(player.revealedRequirementIds) ? player.revealedRequirementIds : []);
+        if (shouldReveal) revealed.add(archId);
+        else revealed.delete(archId);
+        player.revealedRequirementIds = Array.from(revealed);
+        saveAndBroadcast(player.characterName + ": " + (shouldReveal ? "revealed " : "hid ") + arch.archetype + " requirements");
+        renderAll(false);
+      };
+
+      window.setAllRequirementReveals = function (playerId, shouldReveal) {
+        if (!isDm) return;
+        const player = roomData.players.find(p => p.id === playerId);
+        if (!player) return;
+        player.revealedRequirementIds = shouldReveal ? ARCHETYPES.filter(arch => arch.tier !== "Royal").map(arch => arch.id) : [];
+        saveAndBroadcast(player.characterName + (shouldReveal ? ": revealed all available class-up requirements" : ": hid locked class-up requirements"));
+        renderAll(false);
+      };
+
       function renderDmTab() {
         const ws = document.getElementById("workspace");
 
         ws.innerHTML =
           '<div class="section-stack">' +
+            renderRequirementRevealPanel() +
             // DM Gates, Passkey & Data Controls
             '<section class="panel">' +
               '<div class="panel-head">' +
