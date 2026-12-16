@@ -614,9 +614,6 @@
       <nav class="tabbar" aria-label="Party and DM Tabs">
         <div class="container tabbar-inner">
           <div id="player-tabs-container" class="row-flex" style="gap: 6px; flex-wrap: nowrap;"></div>
-          <button type="button" class="tab-btn" style="color: #fde68a; border-color: var(--border-gold);" onclick="addPlayerTab()">
-            + Add Player
-          </button>
           <button type="button" id="dm-only-tab-btn" class="tab-btn dm-tab" onclick="handleDmTabClick()">
             <span>DM Only</span>
             <span class="badge" id="dm-lock-badge" style="color: var(--gold-bright);">GM</span>
@@ -1650,41 +1647,35 @@
       // =======================================================================
       // 8. CAMPAIGN MUTATIONS (ALL BROADCAST IMMEDIATELY WITHOUT REFRESH)
       // =======================================================================
-      window.addPlayerTab = function () {
-        const nextNum = roomData.players.length + 1;
-        const id = "player_" + Date.now();
-        const newP = {
-          id: id,
-          tabLabel: "Player " + nextNum,
-          characterName: "Player " + nextNum,
-          race: "Clemar",
-          declaredIdeal: "",
-          awakenedBaseId: null,
-          awakenedSession1: false,
-          selectedArchetypeId: "seeker",
-          unlockedIds: [],
-          axpByArchetype: createBlankAxpMap(),
-          completedArchetypeAchs: {},
-          revealedRequirementIds: [],
-          customAchievements: []
-        };
-        roomData.players.push(newP);
-        activeTabMode = "player";
-        activePlayerId = id;
-        saveAndBroadcast("Added " + newP.characterName);
-        renderAll(false);
-        showToast("Added " + newP.characterName + " tab.", "success");
-      };
-
       window.restoreMissingDefaultPlayers = function () {
         if (!isDm) return;
-        const missing = createDefaultRoomData().players.filter(
+        const defaults = createDefaultRoomData().players;
+        const missing = defaults.filter(
           defaultPlayer => !roomData.players.some(player => player.id === defaultPlayer.id)
         );
         if (!missing.length) {
           showToast("All standard player tabs are already present.", "info");
           return;
         }
+
+        const orphanedPlayers = roomData.players.filter(player =>
+          /^player_\d+$/.test(player.id) && !defaults.some(defaultPlayer => defaultPlayer.id === player.id)
+        );
+        if (missing.length === 1 && missing[0].id === "ron" && orphanedPlayers.length === 1) {
+          const orphan = orphanedPlayers[0];
+          const oldId = orphan.id;
+          orphan.id = "ron";
+          if (!orphan.characterName || /^Player\s+\d+$/i.test(orphan.characterName)) {
+            orphan.characterName = "Ron";
+          }
+          orphan.tabLabel = orphan.characterName || "Ron";
+          if (activePlayerId === oldId) activePlayerId = "ron";
+          saveAndBroadcast("Recovered Ron's existing player data from " + oldId);
+          renderAll(false);
+          showToast("Ron is back. His existing player data was preserved.", "success");
+          return;
+        }
+
         roomData.players.push(...missing);
         const names = missing.map(player => player.characterName).join(", ");
         saveAndBroadcast("Restored default player tabs: " + names);
